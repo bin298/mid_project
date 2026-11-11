@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>合作网络 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">合作网络</h1>
+            <p class="page-sub">以论文合作刻画高校的国际学术联系，展示「高校 — 国家 — 机构」的关系强度</p>
+          </div>
+          <div class="head-tools">
+            <select id="country-select" class="select is-inline"><option value="">全部国家/地区</option></select>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="coop-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">高校 — 国家 — 机构 网络</span>
+              <span class="muted" style="font-size: 11.5px">连线粗细表示合作论文数</span>
+            </div>
+            <div class="panel-body"><div id="graph" style="height: 520px"></div></div>
+          </section>
+
+          <div class="side-col">
+            <section class="panel">
+              <div class="panel-head">
+                <span class="panel-title">合作趋势</span>
+                <span class="muted" style="font-size: 11.5px">论文数 / 国家数</span>
+              </div>
+              <div class="panel-body"><div id="trend-chart" style="height: 228px"></div></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <span class="panel-title">国家/地区排行</span>
+                <span class="muted" style="font-size: 11.5px">按论文数</span>
+              </div>
+              <div class="panel-body"><div class="list" id="country-list"></div></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="panel" style="margin-top: 16px">
+          <div class="panel-head">
+            <span class="panel-title">高校合作强度</span>
+            <span class="muted" style="font-size: 11.5px" id="bar-sub">全部国家</span>
+          </div>
+          <div class="panel-body"><div id="bar-chart" style="height: 330px"></div></div>
+        </section>
+
+        <p class="note" style="margin-top: 14px">
+          注：中国知网、万方等数据库禁止批量抓取，平台论文合作数据来自 OpenAlex 公开学术图谱与学校公开年报整理，当前为演示值。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/cooperation.js"></script>
+</body>
+</html>

@@ -1,13 +1,104 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>湖北省高校地理信息服务平台</title>
-    <meta name="description" content="湖北省高校空间分布、学科联通、志愿辅助与均衡性分析平台" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>地图总览 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="home">
+        <!-- 2D 地图 -->
+        <div class="map-container" id="map-container">
+          <div class="map-body" id="map"></div>
+
+          <div class="map-overlay-top">
+            <div class="floating-panel left-panel">
+              <div class="search-bar" id="search-box">
+                <span class="search-icon">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+                    <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8" />
+                    <path d="m16 16 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <input id="search-input" type="search" placeholder="搜索高校 / 城市" autocomplete="off" />
+                <button class="clear-btn" id="search-clear" type="button" aria-label="清空">×</button>
+                <ul class="suggestions" id="search-suggestions"></ul>
+              </div>
+
+              <div class="panel-divider"></div>
+
+              <div id="filter-panel"></div>
+              <p class="panel-hint">
+                当前筛选 <strong id="filter-count">0</strong> / <span id="filter-total">0</span> 所高校
+              </p>
+            </div>
+
+            <div class="floating-panel right-panel">
+              <div class="section-title">图层控制</div>
+              <label class="switch-row"><span>高校标注（聚合）</span><input id="layer-markers" type="checkbox" checked /></label>
+              <label class="switch-row"><span>密度热力图</span><input id="layer-heat" type="checkbox" /></label>
+              <label class="switch-row"><span>等时圈（15 分钟）</span><input id="layer-isochrone" type="checkbox" disabled /></label>
+
+              <div class="panel-divider"></div>
+
+              <div class="section-title">底图与场景</div>
+              <div class="segmented" id="tile-switch">
+                <button type="button" data-tile="amap" class="is-active">标准</button>
+                <button type="button" data-tile="amapSatellite">卫星</button>
+                <button type="button" data-tile="osm">OSM</button>
+              </div>
+              <div class="segmented view-switch">
+                <button type="button" id="view-2d" class="is-active">2D 地图</button>
+                <button type="button" id="view-3d">3D 场景</button>
+              </div>
+
+              <div class="panel-divider"></div>
+
+              <div class="stat-mini" id="stat-mini"></div>
+            </div>
+          </div>
+
+          <div class="map-overlay-bottom">
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-985"></i>985 高校</span>
+              <span class="legend-item"><i class="dot dot-211"></i>211 高校</span>
+              <span class="legend-item"><i class="dot dot-key"></i>省重点</span>
+              <span class="legend-item"><i class="dot dot-other"></i>省属院校</span>
+              <span class="legend-note">底图 © 高德 · 坐标 WGS-84 已转 GCJ-02</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D 场景（Cesium，按需加载） -->
+        <div class="cesium-wrap" id="cesium-wrap">
+          <div class="cesium-body" id="cesium-body"></div>
+          <div class="cesium-mask" id="cesium-mask">
+            <div class="loading"><span class="spinner"></span><p>正在初始化 3D 场景</p></div>
+          </div>
+          <div class="cesium-hint">3D 场景 · CesiumJS · 地图数据 © OpenStreetMap contributors</div>
+        </div>
+
+        <!-- 选中高校详情抽屉 -->
+        <aside class="drawer is-hidden" id="drawer"></aside>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="vendor/leafletheat/leaflet-heat.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/pages/home.js"></script>
+</body>
 </html>

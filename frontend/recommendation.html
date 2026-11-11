@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>志愿辅助 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">志愿辅助</h1>
+            <p class="page-sub">基于往年参考线与位次，按「冲 — 稳 — 保」三档生成院校建议，并对比综合实力</p>
+          </div>
+          <div class="segmented" id="subject-switch">
+            <button type="button" data-subject="物理类" class="is-active">物理类</button>
+            <button type="button" data-subject="历史类">历史类</button>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="two-col" style="margin-top: 16px">
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">志愿参数</span></div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="score">高考分数</label>
+                <div class="score-row">
+                  <input id="score" type="number" min="400" max="720" value="600" />
+                  <span class="muted">/ 750</span>
+                </div>
+                <input id="score-range" class="range" type="range" min="450" max="700" step="1" value="600" />
+                <div class="range-scale mono"><span>450</span><span>575</span><span>700</span></div>
+              </div>
+
+              <div class="field">
+                <label for="city-wish">意向城市</label>
+                <select id="city-wish" class="select"><option value="">不限城市</option></select>
+              </div>
+
+              <div class="field">
+                <label>院校层次</label>
+                <div class="chips" id="level-chips"></div>
+              </div>
+
+              <div class="field">
+                <label>偏好排序</label>
+                <div class="segmented" style="width: 100%">
+                  <button type="button" id="sort-diff" class="is-active">录取把握</button>
+                  <button type="button" id="sort-level">院校层次</button>
+                </div>
+              </div>
+
+              <p class="note">
+                说明：参考线取 2024 年物理类数据；历史类按演示换算系数处理，仅用于功能演示，实际填报请以省考试院数据为准。
+              </p>
+            </div>
+          </section>
+
+          <div class="result-col">
+            <section class="panel">
+              <div class="panel-head">
+                <span class="panel-title">推荐结果</span>
+                <div class="segmented" id="tier-tabs">
+                  <button type="button" data-tier="rush">冲 <span id="count-rush">0</span></button>
+                  <button type="button" data-tier="stable" class="is-active">稳 <span id="count-stable">0</span></button>
+                  <button type="button" data-tier="safe">保 <span id="count-safe">0</span></button>
+                </div>
+              </div>
+              <div class="panel-body">
+                <div class="list" id="rec-list"></div>
+                <p class="note" id="rec-empty" style="display: none">
+                  该档位暂无符合条件的院校，可调整分数或筛选条件
+                </p>
+              </div>
+            </section>
+
+            <div class="chart-grid">
+              <section class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">线差对比</span>
+                  <span class="muted" style="font-size: 11.5px">分差越大录取把握越高</span>
+                </div>
+                <div class="panel-body"><div id="bar-chart" style="height: 300px"></div></div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-head">
+                  <span class="panel-title">综合实力对比</span>
+                  <span class="muted" style="font-size: 11.5px" id="radar-sub">未选择</span>
+                </div>
+                <div class="panel-body"><div id="radar-chart" style="height: 300px"></div></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/recommendation.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>均衡性分析 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">均衡性分析</h1>
+            <p class="page-sub">从城市尺度衡量高校资源的空间分布差异，量化「一城独大」的集聚程度</p>
+          </div>
+          <div class="segmented" id="metric-switch">
+            <button type="button" data-metric="count" class="is-active">高校数量</button>
+            <button type="button" data-metric="students">在校生规模</button>
+            <button type="button" data-metric="perMillion">每百万人口高校数</button>
+            <button type="button" data-metric="aPlus">A+ 学科数</button>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="analysis-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">城市高校分布</span>
+              <span class="muted" style="font-size: 11.5px">点击气泡查看城市画像</span>
+            </div>
+            <div class="map-box">
+              <div id="map" style="flex: 1"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title"><span id="metric-title">高校数量</span>排行</span>
+              <span class="muted" style="font-size: 11.5px">Top 12</span>
+            </div>
+            <div class="panel-body"><div id="bar-chart" style="height: 420px"></div></div>
+          </section>
+        </div>
+
+        <div class="bottom-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">城市资源画像</span>
+              <span class="muted" style="font-size: 11.5px" id="radar-sub">全省平均</span>
+            </div>
+            <div class="panel-body"><div id="radar-chart" style="height: 300px"></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">城市明细</span>
+              <span class="muted" style="font-size: 11.5px">按高校数排序</span>
+            </div>
+            <div class="panel-body table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>城市</th><th>高校数</th><th>在校生</th><th>A+ 学科</th><th>每百万人口高校数</th></tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <p class="note" style="margin-top: 14px">
+          基尼系数与变异系数基于「地市州高校数量」计算；人口为第七次全国人口普查常住人口。指标仅反映数量分布，不代表办学质量差异。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/spatial.js"></script>
+</body>
+</html>

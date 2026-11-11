@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学科联通 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">学科联通</h1>
+            <p class="page-sub">以学科为纽带，串联「学科 — 高校 — 城市」三层关联，识别优势学科的空间集聚</p>
+          </div>
+          <div class="segmented" id="category-switch"></div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="three-col" style="margin-top: 16px">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">学科列表</span>
+              <span class="muted" style="font-size: 11.5px" id="discipline-count"></span>
+            </div>
+            <div class="panel-body">
+              <div class="list" id="discipline-list"></div>
+              <p class="note" id="discipline-empty" style="display: none">该门类暂无收录数据</p>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">学科联通图谱</span>
+              <span class="muted" style="font-size: 11.5px">节点可拖拽 · 滚轮缩放</span>
+            </div>
+            <div class="panel-body"><div id="graph" style="height: 520px"></div></div>
+          </section>
+
+          <aside class="panel">
+            <div class="panel-head"><span class="panel-title">学科档案</span></div>
+            <div class="panel-body" id="archive"></div>
+          </aside>
+        </div>
+
+        <p class="note" style="margin-top: 14px">
+          注：学科评估结果以教育部学位与研究生教育发展中心公布为准，当前展示第四轮 A+ 学科集合。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/discipline.js"></script>
+</body>
+</html>
