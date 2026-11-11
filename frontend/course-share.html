@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>课程共享 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">跨校课程共享</h1>
+            <p class="page-sub">整合 MOOC 与线下旁听课程；结合空间距离，推荐你可就近旁听的课程</p>
+          </div>
+          <div class="head-tools">
+            <select id="city-select" class="select is-inline"></select>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="share-layout">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">课程目录</span>
+              <div class="segmented" id="mode-switch">
+                <button type="button" data-mode="" class="is-active">全部</button>
+                <button type="button" data-mode="MOOC">MOOC</button>
+                <button type="button" data-mode="线下旁听">线下旁听</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="list" id="course-list"></div>
+              <p class="note" id="course-empty" style="display: none">该类型暂无课程</p>
+            </div>
+          </section>
+
+          <div class="share-col">
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">就近旁听推荐</span></div>
+              <div class="panel-body">
+                <p class="note" style="margin-bottom: 12px">
+                  以你在 <strong id="city-name" style="color: var(--c-primary)">武汉市</strong> 为起点，按直线距离排序线下旁听课程
+                </p>
+                <div class="list" id="offline-list"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">校际联盟</span></div>
+              <div class="panel-body" id="alliance-panel"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">课程类别分布</span></div>
+              <div class="panel-body"><div id="cat-chart" style="height: 220px"></div></div>
+            </section>
+          </div>
+        </div>
+
+        <p class="note" style="margin-top: 14px">
+          注：课程为演示数据；正式版可对接中国大学 MOOC、学堂在线开放接口，以及各校教务系统的旁听申请入口。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/course-share.js"></script>
+</body>
+</html>

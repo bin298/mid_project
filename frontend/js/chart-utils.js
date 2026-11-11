@@ -292,5 +292,36 @@
 
   watchResize();
 
-  window.Charts = { init: init, bar: bar, radar: radar, network: network, timeline: timeline };
+  /** 环形占比图 */
+  function pie(el, opts) {
+    var chart = init(el, opts.height || 280);
+    chart.setOption({
+      color: PALETTE,
+      tooltip: Object.assign({ trigger: 'item' }, TOOLTIP, {
+        formatter: '{b}<br/>{c}（{d}%）',
+      }),
+      legend: opts.showLegend === false
+        ? { show: false }
+        : {
+            orient: opts.orient || 'vertical', right: opts.legendRight || 10,
+            top: 'middle', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 8,
+            textStyle: { color: '#64748b', fontSize: 11 },
+          },
+      series: [
+        {
+          type: 'pie',
+          radius: ['46%', '72%'],
+          center: ['38%', '50%'],
+          avoidLabelOverlap: true,
+          itemStyle: { borderColor: '#fff', borderWidth: 2, borderRadius: 6 },
+          label: { show: false },
+          emphasis: { label: { show: false }, scaleSize: 4 },
+          data: opts.data,
+        },
+      ],
+    });
+    return chart;
+  }
+
+  window.Charts = { init: init, bar: bar, radar: radar, network: network, timeline: timeline, pie: pie };
 })();

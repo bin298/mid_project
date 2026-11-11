@@ -226,10 +226,63 @@
     });
   }
 
+  function renderCentrality() {
+    // 度中心性：一所高校的合作国家数；联盟成员加星标
+    var byUni = {};
+    DB.cooperation.forEach(function (row) {
+      if (!byUni[row.universityId]) {
+        byUni[row.universityId] = { id: row.universityId, name: row.university, countries: {} };
+      }
+      byUni[row.universityId].countries[row.country] = true;
+    });
+
+    function allianceCount(id) {
+      var count = 0;
+      DB.alliances.forEach(function (a) {
+        if (a.members.indexOf(id) >= 0) count += 1;
+      });
+      return count;
+    }
+
+    var ranked = Object.keys(byUni)
+      .map(function (key) {
+        var item = byUni[key];
+        return {
+          id: item.id, name: item.name,
+          degree: Object.keys(item.countries).length,
+          alliances: allianceCount(item.id),
+        };
+      })
+      .sort(function (a, b) {
+        return b.degree + b.alliances * 0.5 - (a.degree + a.alliances * 0.5);
+      });
+
+    var max = ranked.length ? ranked[0].degree : 1;
+
+    document.getElementById('centrality-list').innerHTML = ranked
+      .map(function (item, index) {
+        var role = index < 3 ? '核心节点' : index < ranked.length - 3 ? '中间节点' : '边缘节点';
+        var roleTag = index < 3 ? 'tag is-985' : index < ranked.length - 3 ? 'tag is-211' : 'tag is-ghost';
+        return (
+          '<a class="list-row' + (index < 3 ? ' is-active' : '') + '" href="university.html?id=' + encodeURIComponent(item.id) + '">' +
+          '  <span class="row-main">' +
+          '    <span class="row-title">' + (item.alliances ? '★ ' : '') + App.esc(item.name) + '</span>' +
+          '    <span class="row-sub">' + role + ' · ' + (item.alliances ? '参与 ' + item.alliances + ' 个联盟' : '暂无联盟') + '</span>' +
+          '  </span>' +
+          '  <span class="rec-right">' +
+          '    <span class="' + roleTag + '">' + item.degree + ' 国</span>' +
+          '  </span>' +
+          '</a>'
+        );
+      })
+      .join('');
+  }
+
   function renderDynamic() {
     renderStats();
     renderGraph();
     renderCountryList();
+    renderCentrality();
     renderBar();
   }
 

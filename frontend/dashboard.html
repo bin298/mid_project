@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字驾驶舱 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">数字驾驶舱</h1>
+            <p class="page-sub">融合招生、就业、学科评估、科研合作、地理环境等多源数据的高校总览仪表盘</p>
+          </div>
+          <span class="tag is-province">演示数据 · 每 60 秒可刷新</span>
+        </div>
+
+        <div class="dash-top" id="dash-top"></div>
+
+        <div class="dash-grid">
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">办学层次构成</span></div>
+            <div class="panel-body"><div id="level-pie" style="height: 250px"></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">学科类型分布</span></div>
+            <div class="panel-body"><div id="type-bar" style="height: 250px"></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">城市高校数量</span></div>
+            <div class="panel-body"><div id="city-bar" style="height: 250px"></div></div>
+          </section>
+        </div>
+
+        <div class="dash-grid2">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">录取分数 Top 10</span>
+              <span class="muted" style="font-size: 11.5px">2024 物理类参考线</span>
+            </div>
+            <div class="panel-body"><div id="score-bar" style="height: 300px"></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">高校舆情热度</span>
+              <span class="muted" style="font-size: 11.5px">新闻量演示值（NLP 正式版接入后替换）</span>
+            </div>
+            <div class="panel-body" id="news-panel"></div>
+          </section>
+        </div>
+
+        <p class="note" style="margin-top: 14px">
+          驾驶舱数据全部来自内置演示数据集（js/data.js）；对接后端后，各图表按数据源自动更新。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

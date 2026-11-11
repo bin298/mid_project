@@ -411,6 +411,7 @@
 
   /* ---------- 初始化 ---------- */
 
+  App.initQA();
   renderFilterPanel();
   renderStats();
   renderMapLayers();

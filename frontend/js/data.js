@@ -139,6 +139,177 @@
     return { year: year, papers: 480 + index * 96 + (index % 2 === 0 ? 32 : 0), countries: 26 + index * 3 };
   });
 
+  /* ---------- 高校周边 POI 生活圈画像（演示数据，按城市规模加权） ---------- */
+
+  var CITY_TIER = { 武汉市: 1.25, 宜昌市: 0.85, 荆州市: 0.8, 其他: 0.72 };
+  var POI_TYPES = [
+    ['地铁站', 1, 14], ['公交枢纽', 4, 18], ['商业综合体', 3, 16],
+    ['连锁餐饮', 40, 240], ['医疗机构', 4, 20], ['公园绿地', 2, 10],
+    ['药店便利店', 12, 80], ['体育健身场馆', 3, 18],
+  ];
+
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  var poiProfiles = universities.map(function (uni, index) {
+    var rand = mulberry32(index * 7919 + 41);
+    var tier = CITY_TIER[uni.city] || CITY_TIER['其他'];
+    var items = POI_TYPES.map(function (type) {
+      var count = Math.round((type[1] + rand() * (type[2] - type[1])) * tier);
+      return { type: type[0], count: count };
+    });
+    // 生活便利度：按各类 POI 归一化加权（演示权重）
+    var weights = [0.18, 0.14, 0.16, 0.2, 0.12, 0.08, 0.07, 0.05];
+    var maxes = POI_TYPES.map(function (type) { return type[2] * tier; });
+    var score = 0;
+    items.forEach(function (item, i) {
+      score += (item.count / (maxes[i] || 1)) * weights[i];
+    });
+    return {
+      universityId: uni.id,
+      university: uni.name,
+      city: uni.city,
+      radiusKm: 3,
+      items: items,
+      score: Math.round(55 + score * 45),
+    };
+  });
+
+  /* ---------- 示范高中（可达性分析起点） ---------- */
+
+  var highSchools = [
+    { id: 'hbjz', name: '华中师大一附中', city: '武汉市', lng: 114.305, lat: 30.495 },
+    { id: 'whwy', name: '武汉外国语学校', city: '武汉市', lng: 114.28, lat: 30.55 },
+    { id: 'hgzx', name: '黄冈中学', city: '黄冈市', lng: 114.87, lat: 30.45 },
+    { id: 'xysx', name: '襄阳四中', city: '襄阳市', lng: 112.12, lat: 32.01 },
+    { id: 'ycyz', name: '宜昌一中', city: '宜昌市', lng: 111.29, lat: 30.69 },
+    { id: 'esgz', name: '恩施高中', city: '恩施州', lng: 109.49, lat: 30.27 },
+    { id: 'jzzx', name: '荆州中学', city: '荆州市', lng: 112.24, lat: 30.34 },
+    { id: 'xggz', name: '孝感高中', city: '孝感市', lng: 113.93, lat: 30.92 },
+    { id: 'syyz', name: '十堰一中', city: '十堰市', lng: 110.80, lat: 32.65 },
+  ];
+
+  /* ---------- 时空演变：建校 / 合并 / 更名 / 新校区（公开资料整理） ---------- */
+
+  var mergeSeed = [
+    [2000, 'whu', '合并', '武汉测绘科技大学、武汉水利电力大学并入武汉大学'],
+    [2000, 'whut', '合并', '武汉汽车工业大学、武汉交通科技大学合并组建武汉理工大学'],
+    [2000, 'ctgu', '合并', '武汉水利电力大学（宜昌）与湖北三峡学院合并组建三峡大学'],
+    [2001, 'jhun', '合并', '四所院校合并组建新江汉大学'],
+    [2003, 'yangtzeu', '合并', '四所院校合并组建长江大学'],
+    [1953, 'hzau', '建立', '华中农学院在狮子山正式建校'],
+    [1953, 'zuel', '建立', '中南财经学院成立（中原大学财经学院为基础）'],
+    [1952, 'cug', '建立', '北京地质学院创办，1975 年迁址武汉'],
+    [2005, 'hbucm', '新校区', '黄家湖校区建成启用'],
+    [2012, 'wit', '新校区', '流芳校区扩建为光谷校区群'],
+    [1985, 'ccnu', '更名', '华中师范学院更名为华中师范大学'],
+    [1998, 'hubu', '更名', '湖北大学进入省属重点建设行列'],
+    [1958, 'wtu', '建立', '武汉纺织工学院创办'],
+    [1972, 'wit', '建立', '湖北化工石油学院（武汉工程大学前身）成立'],
+  ];
+
+  var history = [];
+  universities.forEach(function (uni) {
+    history.push({ year: uni.founded, universityId: uni.id, type: '建立', title: uni.name + '建校（前身为' + uni.founded + '年创办院校）' });
+  });
+  mergeSeed.forEach(function (row) {
+    history.push({ year: row[0], universityId: row[1], type: row[2], title: row[3] });
+  });
+  history.sort(function (a, b) { return a.year - b.year; });
+
+  /* ---------- 跨校课程 / MOOC 共享 ---------- */
+
+  var courseSeed = [
+    ['whu', '测绘学概论', '测绘遥感', '线下旁听', '周二'],
+    ['whu', '遥感原理与应用', '测绘遥感', 'MOOC'],
+    ['whu', 'GPS 原理及其应用', '测绘遥感', '线下旁听', '周四'],
+    ['hust', '数据结构与算法', '计算机', 'MOOC'],
+    ['hust', '机械设计基础', '机械工程', '线下旁听', '周三'],
+    ['hust', '公共卫生概论', '医学', 'MOOC'],
+    ['whut', '材料科学基础', '材料科学', 'MOOC'],
+    ['whut', '土木工程施工', '土木建筑', '线下旁听', '周一'],
+    ['cug', '地质学基础', '地球科学', '线下旁听', '周五'],
+    ['cug', '地理信息系统原理', '测绘遥感', 'MOOC'],
+    ['ccnu', '教育学原理', '师范教育', 'MOOC'],
+    ['ccnu', '中国近现代史纲要', '人文社科', '线下旁听', '周三'],
+    ['zuel', '微观经济学', '经济管理', 'MOOC'],
+    ['zuel', '会计学原理', '经济管理', '线下旁听', '周二'],
+    ['hzau', '普通生态学', '生命科学', 'MOOC'],
+    ['hzau', '园艺植物栽培学', '农林园艺', '线下旁听', '周四'],
+    ['hubu', '中国古代文学', '人文社科', 'MOOC'],
+    ['wust', '钢铁冶金概论', '冶金材料', '线下旁听', '周一'],
+    ['hbut', '电路分析基础', '电子信息', 'MOOC'],
+    ['wit', '化工原理', '化学化工', '线下旁听', '周五'],
+    ['ctgu', '水工建筑物', '水利电力', '线下旁听', '周二'],
+    ['yangtzeu', '石油工程概论', '石油地质', 'MOOC'],
+    ['wtu', '纺织材料学', '纺织科学', 'MOOC'],
+    ['hbucm', '中医基础理论', '中医药', '线下旁听', '周三'],
+  ];
+
+  var courses = courseSeed.map(function (row, index) {
+    var uni = universities.filter(function (u) { return u.id === row[0]; })[0];
+    return {
+      id: index + 1,
+      universityId: row[0],
+      university: uni ? uni.name : '',
+      city: uni ? uni.city : '',
+      name: row[1],
+      category: row[2],
+      mode: row[3],
+      weekday: row[4] || null,
+      seats: row[3] === '线下旁听' ? 20 + (index % 4) * 15 : null,
+      credit: 1 + (index % 3),
+    };
+  });
+
+  /* ---------- 校际联盟 ---------- */
+
+  var alliances = [
+    {
+      name: '武汉七校联合办学',
+      since: 2001,
+      desc: '武汉大学、华中科技大学等七所部属高校互相开放选修课程、共享师资与图书馆资源',
+      members: ['whu', 'hust', 'whut', 'cug', 'ccnu', 'zuel', 'hzau'],
+    },
+    {
+      name: '地学学科创新联盟',
+      since: 2016,
+      desc: '依托中国地质大学（武汉）等地学优势学科组建的学科协作平台',
+      members: ['cug', 'whu', 'hust', 'yangtzeu'],
+    },
+  ];
+
+  /* ---------- 城市宜居指数（演示） ---------- */
+
+  var livabilitySeed = {
+    武汉市: [86, 92, 88, 74],
+    宜昌市: [82, 74, 78, 82],
+    荆州市: [74, 68, 72, 86],
+  };
+
+  var livability = {};
+  cities.forEach(function (city) {
+    var s = livabilitySeed[city.name] || [70, 62, 66, 84];
+    livability[city.name] = {
+      environment: s[0], transport: s[1], medical: s[2], friendly: s[3],
+      overall: Math.round((s[0] * 0.3 + s[1] * 0.3 + s[2] * 0.2 + s[3] * 0.2)),
+    };
+  });
+
+  /* ---------- 高校新闻热度（舆情演示） ---------- */
+
+  var newsHeat = universities.map(function (uni, index) {
+    var rand = mulberry32(index * 104729 + 17);
+    var count = Math.round(120 + uni.aPlus * 45 + rand() * 260);
+    return { universityId: uni.id, university: uni.name, newsCount: count, heat: Math.min(99, Math.round(count / 9)) };
+  });
+
   window.DB = {
     universities: universities,
     disciplines: disciplines,
@@ -146,5 +317,12 @@
     scores: scores,
     cooperation: cooperation,
     cooperationTrend: cooperationTrend,
+    poiProfiles: poiProfiles,
+    highSchools: highSchools,
+    history: history,
+    courses: courses,
+    alliances: alliances,
+    livability: livability,
+    newsHeat: newsHeat,
   };
 })();

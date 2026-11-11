@@ -1574,3 +1574,400 @@ ul {
   font-size: 11px;
   backdrop-filter: blur(6px);
 }
+
+/* ============ 智能问答浮窗 ============ */
+.qa-widget {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1500;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.qa-toggle { box-shadow: 0 10px 26px rgba(29, 78, 216, 0.3); }
+
+.qa-panel {
+  width: 316px;
+  height: 420px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+}
+
+.qa-panel.is-hidden { display: none; }
+
+.qa-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--c-border);
+  background: #f8fafd;
+}
+
+.qa-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qa-msg {
+  max-width: 92%;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #f1f5fb;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--c-text-2);
+  align-self: flex-start;
+}
+
+.qa-msg.is-user {
+  background: var(--c-primary);
+  color: #fff;
+  align-self: flex-end;
+}
+
+.qa-msg a { color: var(--c-primary); font-weight: 600; text-decoration: underline; }
+.qa-msg.is-user a { color: #fff; }
+.qa-msg small { color: var(--c-muted); }
+
+.qa-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--c-border);
+}
+
+.qa-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 9px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.qa-form input:focus {
+  border-color: #9db9f7;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.08);
+}
+
+/* ============ 空间画像页 ============ */
+.mode-row { display: flex; gap: 6px; }
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.poi-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #eef2f8;
+  font-size: 12.5px;
+  color: var(--c-text-2);
+}
+
+.poi-row:last-child { border-bottom: none; }
+
+.poi-row .poi-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-primary);
+}
+
+.life-score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #12275c, #1d4ed8);
+  color: #fff;
+  margin-bottom: 14px;
+}
+
+.life-score strong { font-size: 26px; font-variant-numeric: tabular-nums; }
+.life-score span { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+
+.access-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #eef2f8;
+  font-size: 12.5px;
+}
+
+.access-row:last-child { border-bottom: none; }
+
+.access-rank {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: #eef2f9;
+  color: var(--c-text-2);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.access-row.is-top .access-rank { background: var(--c-primary); color: #fff; }
+
+.access-km {
+  margin-left: auto;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
+}
+
+.access-min { font-weight: 700; color: var(--c-primary); white-space: nowrap; }
+
+.voronoi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--c-border);
+  font-size: 11px;
+  color: var(--c-muted);
+}
+
+.map-tall { height: 470px; }
+
+@media (max-width: 1080px) {
+  .profile-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============ 时空演变页 ============ */
+.evolution-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.timeline-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.timeline-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play-btn {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 50%;
+  background: var(--c-primary);
+  color: #fff;
+  font-size: 16px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(29, 78, 216, 0.3);
+  flex: 0 0 auto;
+}
+
+.play-btn:hover { background: var(--c-primary-dark); }
+
+.year-input {
+  flex: 1;
+  accent-color: var(--c-primary);
+}
+
+.year-display {
+  font-size: 26px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-primary);
+  min-width: 86px;
+  text-align: right;
+  letter-spacing: -0.02em;
+}
+
+.event-list {
+  max-height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+
+.event-item {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f8fafd;
+  border: 1px solid var(--c-border);
+  font-size: 12px;
+  color: var(--c-text-2);
+}
+
+.event-item.is-future { opacity: 0.42; }
+
+.event-item .event-year {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--c-primary);
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-item .event-type {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 10.5px;
+  margin-right: 8px;
+}
+
+.event-item .event-type.is-merge { background: #fef3c7; color: #b45309; }
+.event-item .event-type.is-rename { background: #ecfdf5; color: #047857; }
+.event-item .event-type.is-campus { background: #ede9fe; color: #6d28d9; }
+
+@media (max-width: 1080px) {
+  .evolution-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============ 课程共享页 ============ */
+.share-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.share-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.course-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--c-muted);
+  white-space: nowrap;
+}
+
+.course-km {
+  font-weight: 700;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.alliance-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c-border);
+  background: #fafcff;
+}
+
+.alliance-card + .alliance-card { margin-top: 10px; }
+
+.alliance-card h4 {
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alliance-card p { margin: 6px 0; font-size: 11.5px; color: var(--c-muted); line-height: 1.7; }
+
+.alliance-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+
+@media (max-width: 1080px) {
+  .share-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============ 驾驶舱 ============ */
+.dash-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+}
+
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.dash-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@media (max-width: 1080px) {
+  .dash-grid, .dash-grid2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+.heat-bar {
+  height: 7px;
+  border-radius: 999px;
+  background: #eef2f9;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.heat-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1d4ed8, #f59e0b);
+}
+
+.news-row {
+  padding: 10px 0;
+  border-bottom: 1px dashed #eef2f8;
+  font-size: 12.5px;
+}
+
+.news-row:last-child { border-bottom: none; }
+
+.news-row .news-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.news-row strong { font-size: 12.5px; }
+
+.news-row .news-count {
+  font-weight: 700;
+  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+}

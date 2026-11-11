@@ -9,6 +9,7 @@
     subject: '物理类',
     score: 600,
     cityWish: '',
+    homeCity: '武汉市',
     levelWish: '',
     sortBy: 'diff',
     activeTier: 'stable',
@@ -51,6 +52,33 @@
     render();
   });
 
+  // 家乡城市（空间因素：离家距离 / 宜居指数 / 就业辐射）
+  var homeSelect = document.getElementById('home-city');
+  App.store.cityOptions().forEach(function (city) {
+    var option = document.createElement('option');
+    option.value = city;
+    option.textContent = city;
+    homeSelect.appendChild(option);
+  });
+  homeSelect.addEventListener('change', function () {
+    state.homeCity = homeSelect.value;
+    render();
+  });
+
+  function cityCenter(name) {
+    return DB.cities.filter(function (c) { return c.name === name; })[0] || DB.cities[0];
+  }
+
+  function distanceToHome(uni) {
+    var home = cityCenter(state.homeCity);
+    var uniCity = cityCenter(uni.city);
+    return window.Geo.haversine(home.lng, home.lat, uniCity.lng, uniCity.lat);
+  }
+
+  function livabilityOf(uni) {
+    return DB.livability[uni.city] ? DB.livability[uni.city].overall : null;
+  }
+
   var levelBox = document.getElementById('level-chips');
   levelBox.innerHTML =
     chip('', '不限', true) +
@@ -85,17 +113,15 @@
     render();
   });
 
-  document.getElementById('sort-diff').addEventListener('click', function () {
-    state.sortBy = 'diff';
-    this.classList.add('is-active');
-    document.getElementById('sort-level').classList.remove('is-active');
-    render();
-  });
-  document.getElementById('sort-level').addEventListener('click', function () {
-    state.sortBy = 'level';
-    this.classList.add('is-active');
-    document.getElementById('sort-diff').classList.remove('is-active');
-    render();
+  ['sort-diff', 'sort-level', 'sort-dist'].forEach(function (id) {
+    var keyMap = { 'sort-diff': 'diff', 'sort-level': 'level', 'sort-dist': 'dist' };
+    document.getElementById(id).addEventListener('click', function () {
+      state.sortBy = keyMap[id];
+      App.els('.result-col .segmented button, .field .segmented button').forEach(function (b) {
+        if (b.id && b.id.indexOf('sort-') === 0) b.classList.toggle('is-active', b.id === id);
+      });
+      render();
+    });
   });
 
   document.getElementById('tier-tabs').addEventListener('click', function (event) {
@@ -131,6 +157,7 @@
       .filter(function (u) { return Boolean(u.tier); })
       .sort(function (a, b) {
         if (state.sortBy === 'diff') return b.diff - a.diff;
+        if (state.sortBy === 'dist') return distanceToHome(a) - distanceToHome(b);
         return b.aPlus - a.aPlus || b.diff - a.diff;
       });
   }
@@ -182,7 +209,8 @@
           '<a class="list-row' + (active ? ' is-active' : '') + '" data-id="' + u.id + '" href="university.html?id=' + encodeURIComponent(u.id) + '">' +
           '  <span class="row-main">' +
           '    <span class="row-title">' + App.esc(u.name) + '</span>' +
-          '    <span class="row-sub">' + u.city + ' · ' + u.level + ' · 参考线 ' + u.line + ' 分</span>' +
+          '    <span class="row-sub">' + u.city + ' · ' + u.level + ' · 参考线 ' + u.line + ' 分 · 距家 ' +
+          distanceToHome(u).toFixed(0) + ' km · 宜居 ' + (livabilityOf(u) === null ? '—' : livabilityOf(u)) + '</span>' +
           '  </span>' +
           '  <span class="rec-right">' +
           '    <span class="' + tierClass(u.tier) + '">' + u.tier + '</span>' +

@@ -348,6 +348,39 @@
     selectNode(li.getAttribute('data-node'));
   });
 
+  /* ---------- 意向专业推荐 ---------- */
+
+  var interestInput = document.getElementById('interest-input');
+  var interestList = document.getElementById('interest-list');
+  var interestEmpty = document.getElementById('interest-empty');
+
+  interestInput.addEventListener('input', function () {
+    var keyword = interestInput.value.trim().toLowerCase();
+    if (!keyword) {
+      interestList.innerHTML = '';
+      interestEmpty.style.display = 'none';
+      return;
+    }
+    var matched = DB.disciplines.filter(function (d) {
+      return (d.discipline + d.category + d.code).toLowerCase().indexOf(keyword) >= 0;
+    });
+
+    interestEmpty.style.display = matched.length ? 'none' : '';
+    interestList.innerHTML = matched
+      .map(function (item) {
+        return (
+          '<a class="list-row" href="university.html?id=' + encodeURIComponent(item.universityId) + '">' +
+          '  <span class="row-main">' +
+          '    <span class="row-title">' + App.esc(item.discipline) + '</span>' +
+          '    <span class="row-sub">' + App.esc(item.university) + ' · ' + item.category + ' · ' + item.code + '</span>' +
+          '  </span>' +
+          '  <span class="grade-badge" style="color:' + App.gradeColor(item.grade) + '">' + item.grade + '</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+  });
+
   /* ---------- 初始化 ---------- */
 
   function renderAll() {

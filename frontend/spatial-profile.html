@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>空间画像 · 湖北省高校地理信息服务平台</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
+  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">高校空间画像</h1>
+            <p class="page-sub">校园生活圈 POI 画像 · Voronoi 招生辐射范围 · 高中—高校可达性分析</p>
+          </div>
+          <div class="segmented" id="map-mode">
+            <button type="button" data-mode="voronoi" class="is-active">辐射范围</button>
+            <button type="button" data-mode="access">可达路径</button>
+          </div>
+        </div>
+
+        <div class="stat-grid" id="stat-grid"></div>
+
+        <div class="profile-layout">
+          <div class="share-col">
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">校园生活圈画像</span></div>
+              <div class="panel-body">
+                <select id="profile-select" class="select"></select>
+                <div style="margin-top: 14px" id="poi-panel"></div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head"><span class="panel-title">高中可达性排行</span></div>
+              <div class="panel-body">
+                <div class="field" style="margin-bottom: 12px">
+                  <label for="school-select">出发高中</label>
+                  <select id="school-select" class="select"></select>
+                </div>
+                <div id="access-list"></div>
+                <p class="note" style="margin-top: 10px">
+                  时间成本 = 高速里程 ÷ 80km/h + 25 分钟市内接驳（演示估算，正式版可接入路径规划 API）
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title" id="map-title">招生辐射范围（Voronoi）</span>
+              <span class="muted" style="font-size: 11.5px" id="map-hint">每所高校的主导辐射范围</span>
+            </div>
+            <div class="map-box map-tall"><div id="map" style="flex: 1"></div></div>
+            <div class="voronoi-legend" id="voronoi-legend"></div>
+          </section>
+        </div>
+
+        <p class="note" style="margin-top: 14px">
+          注：POI 为演示数据，正式版可接入高德/百度 POI API；Voronoi 采用半平面裁剪法对「高校点集」做泰森多边形划分，色块内任意位置到对应高校的距离最近。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
+  <script src="vendor/echarts.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/spatial-profile.js"></script>
+</body>
+</html>
