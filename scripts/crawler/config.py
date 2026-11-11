@@ -55,7 +55,7 @@ TIMEOUT = 15
 
 # ============ 高德地图 API（坐标数据来源） ============
 # 建议用环境变量注入：set AMAP_KEY=xxxxx
-AMAP_KEY = os.environ.get("AMAP_KEY", "你的高德API_KEY")  # https://lbs.amap.com/ 申请
+AMAP_KEY = os.environ.get("AMAP_KEY", "65f9ae09b1fc2dc143e1276b081e961f")  # https://lbs.amap.com/ 申请
 AMAP_GEOCODE_URL = "https://restapi.amap.com/v3/geocode/geo"
 AMAP_POI_URL = "https://restapi.amap.com/v3/place/text"
 # 个人开发者 QPS 上限 3，留一点余量
