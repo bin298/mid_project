@@ -1,0 +1,17 @@
+﻿name,english_name,code,province,city,district,address,type,level,affiliation,is_public,website,phone,founded_year,student_count,campus_area,lng,lat,geocode_level,source
+武汉大学,Wuhan University,10486,湖北省,武汉市,武昌区,湖北省武汉市武昌区八一路299号,综合,985/211/双一流,教育部,True,https://www.whu.edu.cn,027-68754231,1893,58000,5195,,,,moe_manual
+华中科技大学,Huazhong University of Science and Technology,10487,湖北省,武汉市,洪山区,湖北省武汉市洪山区珞喻路1037号,理工,985/211/双一流,教育部,True,https://www.hust.edu.cn,027-87542228,1952,60000,7170,,,,moe_manual
+武汉理工大学,Wuhan University of Technology,10497,湖北省,武汉市,洪山区,湖北省武汉市洪山区珞狮路122号,理工,211/双一流,教育部,True,https://www.whut.edu.cn,027-87859018,1946,56000,4000,,,,moe_manual
+中国地质大学(武汉),China University of Geosciences (Wuhan),10491,湖北省,武汉市,洪山区,湖北省武汉市洪山区鲁磨路388号,理工,211/双一流,教育部,True,https://www.cug.edu.cn,027-67883041,1952,30000,1500,,,,moe_manual
+华中师范大学,Central China Normal University,10511,湖北省,武汉市,洪山区,湖北省武汉市洪山区珞喻路152号,师范,211/双一流,教育部,True,https://www.ccnu.edu.cn,027-67867995,1903,35000,2000,,,,moe_manual
+中南财经政法大学,Zhongnan University of Economics and Law,10520,湖北省,武汉市,洪山区,湖北省武汉市东湖高新技术开发区南湖大道182号,财经,211/双一流,教育部,True,https://www.zuel.edu.cn,027-88386296,1948,28000,2800,,,,moe_manual
+华中农业大学,Huazhong Agricultural University,10504,湖北省,武汉市,洪山区,湖北省武汉市洪山区狮子山街1号,农林,211/双一流,教育部,True,https://www.hzau.edu.cn,027-87282027,1898,27000,7500,,,,moe_manual
+湖北大学,Hubei University,10512,湖北省,武汉市,武昌区,湖北省武汉市武昌区友谊大道368号,综合,省重点,湖北省,True,https://www.hubu.edu.cn,027-88664176,1931,30000,1500,,,,moe_manual
+武汉科技大学,Wuhan University of Science and Technology,10488,湖北省,武汉市,青山区,湖北省武汉市青山区和平大道947号,理工,省重点,湖北省,True,https://www.wust.edu.cn,027-68862888,1898,32000,2500,,,,moe_manual
+湖北工业大学,Hubei University of Technology,10500,湖北省,武汉市,洪山区,湖北省武汉市洪山区南李路28号,理工,省重点,湖北省,True,https://www.hbut.edu.cn,027-59750222,1952,24000,1600,,,,moe_manual
+武汉工程大学,Wuhan Institute of Technology,10490,湖北省,武汉市,洪山区,湖北省武汉市洪山区雄楚大街693号,理工,省重点,湖北省,True,https://www.wit.edu.cn,027-87195649,1972,22000,1500,,,,moe_manual
+武汉纺织大学,Wuhan Textile University,10495,湖北省,武汉市,洪山区,湖北省武汉市洪山区纺织路1号,理工,省属,湖北省,True,https://www.wtu.edu.cn,027-59367511,1958,21000,2000,,,,moe_manual
+江汉大学,Jianghan University,11072,湖北省,武汉市,沌口经济开发区,湖北省武汉市经济技术开发区三角湖路8号,综合,省属,武汉市,True,https://www.jhun.edu.cn,027-84237298,2001,20000,2100,,,,moe_manual
+长江大学,Yangtze University,10489,湖北省,荆州市,荆州区,湖北省荆州市荆州区南环路1号,综合,省重点,湖北省,True,https://www.yangtzeu.edu.cn,0716-8060550,1950,38000,5118,,,,moe_manual
+三峡大学,China Three Gorges University,11075,湖北省,宜昌市,西陵区,湖北省宜昌市西陵区大学路8号,综合,省重点,湖北省,True,https://www.ctgu.edu.cn,0717-6392282,1923,35000,3000,,,,moe_manual
+湖北中医药大学,Hubei University of Chinese Medicine,10507,湖北省,武汉市,洪山区,湖北省武汉市洪山区黄家湖西路16号,医药,省属,湖北省,True,https://www.hbucm.edu.cn,027-68890000,1958,16000,1600,,,,moe_manual

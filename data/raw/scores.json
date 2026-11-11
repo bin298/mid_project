@@ -1,0 +1,57 @@
+[
+  {
+    "university": "武汉大学",
+    "year": 2024,
+    "province": "湖北省",
+    "subject_type": "物理类",
+    "batch": "本科批",
+    "min_score": "",
+    "min_rank": "",
+    "source": "sample",
+    "source_url": "https://gaokao.chsi.com.cn/sch/schoolInfo--schId-10486.dhtml"
+  },
+  {
+    "university": "华中科技大学",
+    "year": 2024,
+    "province": "湖北省",
+    "subject_type": "物理类",
+    "batch": "本科批",
+    "min_score": "",
+    "min_rank": "",
+    "source": "sample",
+    "source_url": "https://gaokao.chsi.com.cn/sch/schoolInfo--schId-10487.dhtml"
+  },
+  {
+    "university": "武汉理工大学",
+    "year": 2024,
+    "province": "湖北省",
+    "subject_type": "物理类",
+    "batch": "本科批",
+    "min_score": "",
+    "min_rank": "",
+    "source": "sample",
+    "source_url": "https://gaokao.chsi.com.cn/sch/schoolInfo--schId-10497.dhtml"
+  },
+  {
+    "university": "中国地质大学(武汉)",
+    "year": 2024,
+    "province": "湖北省",
+    "subject_type": "物理类",
+    "batch": "本科批",
+    "min_score": "",
+    "min_rank": "",
+    "source": "sample",
+    "source_url": "https://gaokao.chsi.com.cn/sch/schoolInfo--schId-10491.dhtml"
+  },
+  {
+    "university": "华中师范大学",
+    "year": 2024,
+    "province": "湖北省",
+    "subject_type": "物理类",
+    "batch": "本科批",
+    "min_score": "",
+    "min_rank": "",
+    "source": "sample",
+    "source_url": "https://gaokao.chsi.com.cn/sch/schoolInfo--schId-10511.dhtml"
+  }
+]

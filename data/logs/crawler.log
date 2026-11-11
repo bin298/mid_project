@@ -1,0 +1,27 @@
+2026-11-11 15:37:34,886 [INFO] 内置高校数据共 16 所
+2026-11-11 15:37:34,887 [INFO] 去重后共 16 所高校
+2026-11-11 15:37:34,890 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\universities.csv，共 16 条
+2026-11-11 15:37:34,891 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\universities.json（16 条）
+2026-11-11 15:37:34,891 [WARNING] 数据为空，跳过保存: F:\learn\third-year\地信开发\mid_project\data\processed\universities_geo.csv
+2026-11-11 15:37:34,891 [INFO] [OK] 高校信息完成：共 16 所，含坐标 0 所
+2026-11-11 15:37:35,210 [INFO] 使用内置样例数据
+2026-11-11 15:37:35,211 [INFO] 内置学科评估样例 14 条
+2026-11-11 15:37:35,213 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\disciplines.csv，共 14 条
+2026-11-11 15:37:35,214 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\disciplines.json（14 条）
+2026-11-11 15:37:35,214 [INFO] [OK] 学科评估完成：14 条
+2026-11-11 15:37:35,536 [INFO] 未获取到网络数据，使用内置样例
+2026-11-11 15:37:35,536 [INFO] 内置分数线样例 5 条（分数为空，仅演示字段）
+2026-11-11 15:37:35,538 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\scores.csv，共 5 条
+2026-11-11 15:37:35,539 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\scores.json（5 条）
+2026-11-11 15:37:35,539 [INFO] [OK] 分数线完成：5 条
+2026-11-11 15:37:35,857 [INFO] 内置城市统计 17 条
+2026-11-11 15:37:35,861 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\city_stats.csv，共 17 条
+2026-11-11 15:37:35,861 [INFO] [OK] 人口与城市指标完成：17 条
+2026-11-11 15:37:50,362 [WARNING] 未获取到论文合作数据：请检查网络，或把知网导出题录放入 data/raw/papers/
+2026-11-11 15:37:50,651 [WARNING] 未找到 PDF，请把就业质量报告放入: F:\learn\third-year\地信开发\mid_project\data\raw\employment_reports
+2026-11-11 15:38:54,802 [INFO] 内置高校数据共 16 所
+2026-11-11 15:38:54,802 [INFO] 去重后共 16 所高校
+2026-11-11 15:38:54,804 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\universities.csv，共 16 条
+2026-11-11 15:38:54,805 [INFO] 已保存: F:\learn\third-year\地信开发\mid_project\data\raw\universities.json（16 条）
+2026-11-11 15:38:54,805 [WARNING] 数据为空，跳过保存: F:\learn\third-year\地信开发\mid_project\data\processed\universities_geo.csv
+2026-11-11 15:38:54,805 [INFO] [OK] 高校信息完成：共 16 所，含坐标 0 所

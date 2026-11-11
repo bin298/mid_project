@@ -1,0 +1,16 @@
+# 数据采集与处理依赖
+# 安装：pip install -r requirements.txt
+
+# 网络请求与 HTML 解析（高校信息 / 学科评估 / 分数线）
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# 就业质量报告 PDF 文本提取
+pdfplumber>=0.10.0
+
+# 统计年鉴 xlsx 解析
+openpyxl>=3.1.0
+
+# OSM 路网下载（可选，体积较大）
+osmnx>=2.0.0

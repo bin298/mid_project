@@ -1,0 +1,142 @@
+[
+  {
+    "university": "武汉大学",
+    "discipline_code": "0305",
+    "discipline_name": "马克思主义理论",
+    "category": "法学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "武汉大学",
+    "discipline_code": "0708",
+    "discipline_name": "地球物理学",
+    "category": "理学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "武汉大学",
+    "discipline_code": "0816",
+    "discipline_name": "测绘科学与技术",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "武汉大学",
+    "discipline_code": "1205",
+    "discipline_name": "图书情报与档案管理",
+    "category": "管理学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中科技大学",
+    "discipline_code": "0802",
+    "discipline_name": "机械工程",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中科技大学",
+    "discipline_code": "0803",
+    "discipline_name": "光学工程",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中科技大学",
+    "discipline_code": "0831",
+    "discipline_name": "生物医学工程",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中科技大学",
+    "discipline_code": "1004",
+    "discipline_name": "公共卫生与预防医学",
+    "category": "医学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "中国地质大学(武汉)",
+    "discipline_code": "0709",
+    "discipline_name": "地质学",
+    "category": "理学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "中国地质大学(武汉)",
+    "discipline_code": "0818",
+    "discipline_name": "地质资源与地质工程",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中农业大学",
+    "discipline_code": "0902",
+    "discipline_name": "园艺学",
+    "category": "农学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中农业大学",
+    "discipline_code": "0905",
+    "discipline_name": "畜牧学",
+    "category": "农学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "华中农业大学",
+    "discipline_code": "0906",
+    "discipline_name": "兽医学",
+    "category": "农学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  },
+  {
+    "university": "武汉理工大学",
+    "discipline_code": "0805",
+    "discipline_name": "材料科学与工程",
+    "category": "工学",
+    "grade": "A+",
+    "round": "第四轮",
+    "source": "cdgdc_sample",
+    "source_url": "https://www.cdgdc.edu.cn/dslxkpgjggb/"
+  }
+]
