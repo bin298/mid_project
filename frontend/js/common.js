@@ -48,7 +48,6 @@
   var NAV_ITEMS = [
     { href: 'index.html', label: '地图总览' },
     { href: 'spatial-profile.html', label: '空间画像' },
-    { href: 'evolution.html', label: '时空演变' },
     { href: 'discipline.html', label: '学科联通' },
     { href: 'knowledge-graph.html', label: '知识图谱' },
     { href: 'recommendation.html', label: '志愿辅助' },
@@ -56,6 +55,7 @@
     { href: 'spatial-analysis.html', label: '均衡性分析' },
     { href: 'cooperation.html', label: '合作网络' },
     { href: 'dashboard.html', label: '数字驾驶舱' },
+    { href: 'campus.html', label: '校园实景' },
   ];
 
   function renderHeader(activeHref) {
@@ -213,9 +213,6 @@
       }
       if (q.indexOf('热力') >= 0 || q.indexOf('密度') >= 0 || q.indexOf('均衡') >= 0) {
         return '高校分布热力图在「<a href="index.html">地图总览</a>」开启；空间均衡指标（基尼系数等）见「<a href="spatial-analysis.html">均衡性分析</a>」。';
-      }
-      if (q.indexOf('合并') >= 0 || q.indexOf('历史') >= 0 || q.indexOf('变迁') >= 0) {
-        return '「<a href="evolution.html">时空演变</a>」用时间轴动画展示了 1950 年代至今的建校、合并与新校区扩张过程。';
       }
       if (q.indexOf('课程') >= 0 || q.indexOf('旁听') >= 0 || q.indexOf('选课') >= 0) {
         return '「<a href="course-share.html">课程共享</a>」支持跨校选课推荐，并按你的所在城市计算线下旁听距离。';

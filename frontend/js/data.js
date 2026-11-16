@@ -25,6 +25,7 @@
     ['hbucm', '湖北中医药大学', 'Hubei University of Chinese Medicine', '武汉市', '洪山区', '省属', '医药', 114.2946, 30.4536, 1958, 16000, 1600, 0, 0, 1, 528, 91.2, 'https://www.hbucm.edu.cn', '027-68890000', '湖北省武汉市洪山区黄家湖西路16号'],
     ['yangtzeu', '长江大学', 'Yangtze University', '荆州市', '荆州区', '省重点', '综合', 112.2406, 30.3397, 1950, 38000, 5118, 0, 1, 2, 531, 91.5, 'https://www.yangtzeu.edu.cn', '0716-8060550', '湖北省荆州市荆州区南环路1号'],
     ['ctgu', '三峡大学', 'China Three Gorges University', '宜昌市', '西陵区', '省重点', '综合', 111.3081, 30.7148, 1923, 35000, 3000, 0, 1, 2, 542, 92.6, 'https://www.ctgu.edu.cn', '0717-6392282', '湖北省宜昌市西陵区大学路8号'],
+    ['hbnu', '湖北师范大学', 'Hubei Normal University', '黄石市', '黄石港区', '省重点', '师范', 115.0696, 30.2245, 1973, 25000, 2000, 0, 1, 2, 541, 91.6, 'https://www.hbnu.edu.cn', '0714-6515811', '湖北省黄石市黄石港区磁湖路11号'],
   ];
 
   var universities = universitySeed.map(function (row, index) {
@@ -65,6 +66,7 @@
     ['hzau', '园艺学', '0902', '农学', 'A+'],
     ['hzau', '畜牧学', '0905', '农学', 'A+'],
     ['hzau', '兽医学', '0906', '农学', 'A+'],
+    ['hbnu', '教育学', '0401', '教育学', 'A-'],
   ];
 
   var disciplines = disciplineSeed.map(function (row, index) {

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>湖北师范大学校园WebGIS系统</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:#f0f2f5}
+
+/* ===== 顶部导航栏 ===== */
+#header{
+  position:relative;z-index:1000;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:linear-gradient(135deg,#1e3c72 0%,#2a5298 60%,#2a5298 100%);
+  box-shadow:0 2px 12px rgba(13,42,77,.4);
+}
+#header .brand{
+  font-size:18px;font-weight:600;letter-spacing:2px;color:#fff;
+  display:flex;align-items:center;gap:12px;
+}
+#header .brand::before{
+  content:'';width:5px;height:24px;border-radius:3px;
+  background:linear-gradient(#4fc3f7,#2196f3);
+}
+#header .subtitle{font-size:12px;font-weight:400;letter-spacing:3px;color:rgba(255,255,255,.55)}
+#searchBox{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:22px;padding:4px;
+  backdrop-filter:blur(6px);
+  transition:all .25s;
+}
+#searchBox:focus-within{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+#searchBox input{
+  border:none;background:transparent;outline:none;
+  color:#fff;padding:6px 16px;width:300px;font-size:14px;
+}
+#searchBox input::placeholder{color:rgba(255,255,255,.55)}
+#searchBox button{
+  border:none;cursor:pointer;
+  background:#4fc3f7;color:#0d2a4d;font-weight:600;font-size:13px;
+  border-radius:18px;padding:7px 22px;
+  transition:background .2s;
+}
+#searchBox button:hover{background:#81d4fa}
+
+/* ===== 地图容器 ===== */
+#mapWrap{position:absolute;top:60px;left:0;right:0;bottom:0}
+#map{width:100%;height:100%;background:#0d2a4d}
+
+/* ===== 左侧悬浮面板 ===== */
+#sidebar{
+  position:absolute;top:16px;left:16px;z-index:900;width:216px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-radius:14px;
+  box-shadow:0 6px 24px rgba(13,42,77,.18);
+  overflow:hidden;
+}
+#sidebar h3{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;color:#1e3c72;
+  padding:12px 16px 8px;letter-spacing:1px;
+}
+#sidebar h3::before{content:'';width:8px;height:8px;border-radius:2px;background:#2196f3}
+#sidebar .divider{height:1px;margin:6px 14px;background:rgba(30,60,114,.12)}
+
+#layerControl{padding:0 8px 8px}
+#layerControl label{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;border-radius:8px;cursor:pointer;
+  font-size:13.5px;color:#33415c;
+  transition:background .15s;
+  user-select:none;
+}
+#layerControl label:hover{background:rgba(33,150,243,.1)}
+#layerControl .dot{
+  width:11px;height:11px;border-radius:50%;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);
+  flex-shrink:0;
+}
+#layerControl input[type=checkbox]{
+  accent-color:#2a5298;width:15px;height:15px;cursor:pointer;
+}
+
+/* ===== 图例 ===== */
+#legend{
+  position:absolute;right:12px;bottom:12px;z-index:900;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-radius:12px;padding:12px 16px;
+  box-shadow:0 6px 24px rgba(13,42,77,.18);
+  font-size:13px;color:#33415c;
+}
+#legend h4{
+  font-size:13px;color:#1e3c72;margin-bottom:8px;
+  letter-spacing:1px;display:flex;align-items:center;gap:8px;
+}
+#legend h4::before{content:'';width:8px;height:8px;border-radius:2px;background:#2196f3}
+#legend .row{display:flex;align-items:center;gap:8px;margin:5px 0}
+#legend .swatch{
+  width:16px;height:11px;border-radius:3px;
+  border:1px solid rgba(0,0,0,.15);flex-shrink:0;
+}
+
+/* ===== Leaflet 控件美化 ===== */
+.leaflet-container{font-family:inherit}
+.leaflet-bar,.leaflet-control-layers,.leaflet-control-attribution{
+  border-radius:10px !important;
+}
+.leaflet-control-layers{
+  border:none !important;
+  box-shadow:0 6px 24px rgba(13,42,77,.18) !important;
+  font-size:13px;
+}
+.leaflet-control-layers-expanded{padding:12px 14px}
+.leaflet-control-layers-list label{margin:4px 0}
+.leaflet-bar{
+  border:none !important;
+  box-shadow:0 6px 24px rgba(13,42,77,.18) !important;
+  overflow:hidden;
+}
+.leaflet-bar a{
+  color:#1e3c72 !important;border-bottom:1px solid #e8edf5 !important;
+  width:34px !important;height:34px !important;line-height:34px !important;
+}
+.leaflet-bar a:hover{background:#eef2f9 !important}
+.leaflet-control-attribution{
+  background:rgba(255,255,255,.8) !important;
+  font-size:11px !important;color:#7b879b !important;
+}
+
+/* ===== 弹窗美化 ===== */
+.leaflet-popup-content-wrapper{
+  border-radius:12px !important;
+  box-shadow:0 8px 28px rgba(13,42,77,.28) !important;
+  padding:2px;
+}
+.leaflet-popup-content{
+  margin:12px 16px !important;
+  font-size:13.5px;line-height:1.9;color:#33415c;
+}
+.leaflet-popup-content b{color:#1e3c72}
+.leaflet-popup-tip{box-shadow:0 4px 12px rgba(13,42,77,.2)}
+.leaflet-popup-close-button{color:#98a3b8 !important;padding:6px 8px 0 0 !important}
+
+/* ===== 工具面板 / 统计面板已移除 ===== */
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="brand">湖北师范大学 · 数字化校园<span class="subtitle">CAMPUS WEBGIS</span></div>
+  <div id="searchBox">
+    <input id="searchInput" placeholder="搜索校园地名，如：教学楼">
+    <button id="btnSearch">搜索</button>
+  </div>
+</header>
+
+<div id="mapWrap">
+  <div id="sidebar">
+    <h3>图层控制</h3>
+    <div id="layerControl">
+      <label><input type="checkbox" checked id="ckRoad"><span class="dot" style="background:#ff7700"></span>道路</label>
+      <label><input type="checkbox" checked id="ckDorm"><span class="dot" style="background:#ff9999"></span>宿舍</label>
+      <label><input type="checkbox" checked id="ckTeach"><span class="dot" style="background:#66cc66"></span>教学楼</label>
+      <label><input type="checkbox" checked id="ckDining"><span class="dot" style="background:#dddd44"></span>食堂</label>
+      <label><input type="checkbox" checked id="ckSport"><span class="dot" style="background:#6699dd"></span>运动场</label>
+    </div>
+  </div>
+
+  <div id="legend">
+    <h4>图例</h4>
+    <div class="row"><span class="swatch" style="background:#ff7700"></span>道路</div>
+    <div class="row"><span class="swatch" style="background:#ffaaaa"></span>宿舍</div>
+    <div class="row"><span class="swatch" style="background:#99ee99"></span>教学楼</div>
+    <div class="row"><span class="swatch" style="background:#ffff99"></span>食堂</div>
+    <div class="row"><span class="swatch" style="background:#88bbee"></span>运动场</div>
+  </div>
+
+  <div id="map"></div>
+</div>
+
+<script>
+var map = L.map('map').setView([30.2245,115.0696],14);
+
+var tdtKey = '545d2859d756149f1c782b240f5b78ee'; // 到 https://console.tianditu.gov.cn 申请
+
+// 天地图图层工厂：type 传瓦片类型代码
+function tdtLayer(type){
+  return L.tileLayer('https://t{s}.tianditu.gov.cn/DataServer?T='+type+'&x={x}&y={y}&l={z}&tk={key}', {
+    subdomains:['0','1','2','3','4','5','6','7'],
+    key: tdtKey,
+    maxZoom: 18,
+    attribution: '天地图'
+  });
+}
+
+// 影像底图（影像 + 影像注记），默认展示
+var imageryBase = L.layerGroup([tdtLayer('img_w'), tdtLayer('cia_w')]).addTo(map);
+// 矢量底图（矢量线划 + 矢量注记）
+var vectorBase = L.layerGroup([tdtLayer('vec_w'), tdtLayer('cva_w')]);
+
+// 底图切换控件（单选）
+L.control.layers(
+  {'影像底图': imageryBase, '矢量底图': vectorBase}, // 底图层，互斥切换
+  null,                                          // 覆盖层暂用左侧复选框面板管理
+  {position:'topright', collapsed:false}
+).addTo(map);
+
+// 比例尺控件
+L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
+
+var layerObj = {};
+var featureIndex = []; // 搜索索引：{name, layer, key}
+var styleObj = {
+  road:{color:"#ff7700",weight:3},
+  dormitory:{color:"#ff6666",fillColor:"#ffaaaa",fillOpacity:0.6},
+  TeachingBuildings:{color:"#22aa22",fillColor:"#99ee99",fillOpacity:0.6},
+  DiningHall:{color:"#dddd22",fillColor:"#ffff99",fillOpacity:0.6},
+  SportsGround:{color:"#4488dd",fillColor:"#88bbee",fillOpacity:0.6}
+}
+
+function loadGeo(url,style,key){
+  fetch(url).then(res=>res.json()).then(data=>{
+    layerObj[key] = L.geoJSON(data,{
+      style:style,
+      onEachFeature:function(feature,layer){
+        if(feature.properties){
+          // 兼容 Name/name、Area/area 两种字段命名
+          var p = feature.properties;
+          var name = p.Name || p.name || '未命名';
+          var area = p.Area != null ? p.Area : (p.area != null ? p.area : '—');
+          var pop = `<b>名称：</b>${name}<br><b>面积：</b>${area} ㎡`;
+          layer.bindPopup(pop);
+          // 悬停提示 + 高亮
+          layer.bindTooltip(name,{sticky:true,direction:'top'});
+          featureIndex.push({name:name,area:parseFloat(area)||0,layer:layer,key:key});
+          layer.on('mouseover',function(e){
+            e.target.setStyle({weight:6,color:'#ff00ff'});
+          });
+          layer.on('mouseout',function(e){
+            layerObj[key].resetStyle(e.target);
+          });
+        }
+      }
+    }).addTo(map);
+  })
+  .catch(function(err){
+    console.error('图层加载失败：' + url, err);
+  })
+}
+
+loadGeo("road.geojson",styleObj.road,"road");
+loadGeo("dormitory.geojson",styleObj.dormitory,"dormitory");
+loadGeo("TeachingBuildings.geojson",styleObj.TeachingBuildings,"teach");
+loadGeo("DiningHall.geojson",styleObj.DiningHall,"dining");
+loadGeo("SportsGround.geojson",styleObj.SportsGround,"sport");
+
+document.getElementById("ckRoad").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.road):map.removeLayer(layerObj.road);
+}
+document.getElementById("ckDorm").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.dormitory):map.removeLayer(layerObj.dormitory);
+}
+document.getElementById("ckTeach").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.teach):map.removeLayer(layerObj.teach);
+}
+document.getElementById("ckDining").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.dining):map.removeLayer(layerObj.dining);
+}
+document.getElementById("ckSport").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.sport):map.removeLayer(layerObj.sport);
+}
+
+/* ================= 搜索定位 ================= */
+function doSearch(){
+  var kw = document.getElementById("searchInput").value.trim();
+  if(!kw) return;
+  var hit = featureIndex.find(f=>f.name && f.name.indexOf(kw)>=0);
+  if(!hit){ alert("未找到：" + kw); return; }
+  // 飞行定位
+  if(hit.layer.getBounds){
+    map.flyToBounds(hit.layer.getBounds().pad(0.4),{maxZoom:18});
+  }else{
+    map.flyTo(hit.layer.getLatLng(),18);
+  }
+  // 高亮闪烁 2 秒后恢复
+  hit.layer.setStyle({weight:7,color:'#ff00ff',fillColor:'#ff00ff'});
+  setTimeout(function(){ layerObj[hit.key].resetStyle(hit.layer); },2000);
+  setTimeout(function(){ hit.layer.openPopup(); },900);
+}
+document.getElementById("btnSearch").onclick = doSearch;
+document.getElementById("searchInput").onkeydown = e=>{
+  if(e.key==='Enter') doSearch();
+}
+
+</script>
+</body>
+</html>

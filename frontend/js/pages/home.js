@@ -11,7 +11,7 @@
     level: '',
     type: '',
     layers: { markers: true, heat: false, isochrone: false },
-    tileStyle: 'amap',
+    tileStyle: 'tdtImg',
     viewMode: '2d',
     selected: null,
   };

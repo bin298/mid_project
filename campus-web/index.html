@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>湖北师范大学校园WebGIS系统</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;background:#f0f2f5}
+
+/* ===== 顶部导航栏 ===== */
+#header{
+  position:relative;z-index:1000;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:linear-gradient(135deg,#1e3c72 0%,#2a5298 60%,#2a5298 100%);
+  box-shadow:0 2px 12px rgba(13,42,77,.4);
+}
+#header .brand{
+  font-size:18px;font-weight:600;letter-spacing:2px;color:#fff;
+  display:flex;align-items:center;gap:12px;
+}
+#header .brand::before{
+  content:'';width:5px;height:24px;border-radius:3px;
+  background:linear-gradient(#4fc3f7,#2196f3);
+}
+#header .subtitle{font-size:12px;font-weight:400;letter-spacing:3px;color:rgba(255,255,255,.55)}
+#searchBox{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.2);
+  border-radius:22px;padding:4px;
+  backdrop-filter:blur(6px);
+  transition:all .25s;
+}
+#searchBox:focus-within{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.45)}
+#searchBox input{
+  border:none;background:transparent;outline:none;
+  color:#fff;padding:6px 16px;width:300px;font-size:14px;
+}
+#searchBox input::placeholder{color:rgba(255,255,255,.55)}
+#searchBox button{
+  border:none;cursor:pointer;
+  background:#4fc3f7;color:#0d2a4d;font-weight:600;font-size:13px;
+  border-radius:18px;padding:7px 22px;
+  transition:background .2s;
+}
+#searchBox button:hover{background:#81d4fa}
+
+/* ===== 地图容器 ===== */
+#mapWrap{position:absolute;top:60px;left:0;right:0;bottom:0}
+#map{width:100%;height:100%;background:#0d2a4d}
+
+/* ===== 左侧悬浮面板 ===== */
+#sidebar{
+  position:absolute;top:16px;left:16px;z-index:900;width:216px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-radius:14px;
+  box-shadow:0 6px 24px rgba(13,42,77,.18);
+  overflow:hidden;
+}
+#sidebar h3{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:600;color:#1e3c72;
+  padding:12px 16px 8px;letter-spacing:1px;
+}
+#sidebar h3::before{content:'';width:8px;height:8px;border-radius:2px;background:#2196f3}
+#sidebar .divider{height:1px;margin:6px 14px;background:rgba(30,60,114,.12)}
+
+#layerControl{padding:0 8px 8px}
+#layerControl label{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;border-radius:8px;cursor:pointer;
+  font-size:13.5px;color:#33415c;
+  transition:background .15s;
+  user-select:none;
+}
+#layerControl label:hover{background:rgba(33,150,243,.1)}
+#layerControl .dot{
+  width:11px;height:11px;border-radius:50%;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);
+  flex-shrink:0;
+}
+#layerControl input[type=checkbox]{
+  accent-color:#2a5298;width:15px;height:15px;cursor:pointer;
+}
+
+#toolPanel{padding:0 8px 12px}
+#toolPanel .btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#toolPanel button{
+  border:none;cursor:pointer;
+  background:#eef2f9;color:#33415c;
+  border-radius:8px;padding:8px 0;font-size:13px;
+  transition:all .2s;
+}
+#toolPanel button:hover{background:#dbe6f5;color:#1e3c72}
+#toolPanel button.active{background:#e74c3c;color:#fff;box-shadow:0 3px 8px rgba(231,76,60,.4)}
+#toolPanel .hint{font-size:11.5px;color:#98a3b8;margin-top:9px;text-align:center}
+
+/* ===== 图例 ===== */
+#legend{
+  position:absolute;right:12px;bottom:12px;z-index:900;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  border-radius:12px;padding:12px 16px;
+  box-shadow:0 6px 24px rgba(13,42,77,.18);
+  font-size:13px;color:#33415c;
+}
+#legend h4{
+  font-size:13px;color:#1e3c72;margin-bottom:8px;
+  letter-spacing:1px;display:flex;align-items:center;gap:8px;
+}
+#legend h4::before{content:'';width:8px;height:8px;border-radius:2px;background:#2196f3}
+#legend .row{display:flex;align-items:center;gap:8px;margin:5px 0}
+#legend .swatch{
+  width:16px;height:11px;border-radius:3px;
+  border:1px solid rgba(0,0,0,.15);flex-shrink:0;
+}
+
+/* ===== Leaflet 控件美化 ===== */
+.leaflet-container{font-family:inherit}
+.leaflet-bar,.leaflet-control-layers,.leaflet-control-attribution{
+  border-radius:10px !important;
+}
+.leaflet-control-layers{
+  border:none !important;
+  box-shadow:0 6px 24px rgba(13,42,77,.18) !important;
+  font-size:13px;
+}
+.leaflet-control-layers-expanded{padding:12px 14px}
+.leaflet-control-layers-list label{margin:4px 0}
+.leaflet-bar{
+  border:none !important;
+  box-shadow:0 6px 24px rgba(13,42,77,.18) !important;
+  overflow:hidden;
+}
+.leaflet-bar a{
+  color:#1e3c72 !important;border-bottom:1px solid #e8edf5 !important;
+  width:34px !important;height:34px !important;line-height:34px !important;
+}
+.leaflet-bar a:hover{background:#eef2f9 !important}
+.leaflet-control-attribution{
+  background:rgba(255,255,255,.8) !important;
+  font-size:11px !important;color:#7b879b !important;
+}
+
+/* ===== 弹窗美化 ===== */
+.leaflet-popup-content-wrapper{
+  border-radius:12px !important;
+  box-shadow:0 8px 28px rgba(13,42,77,.28) !important;
+  padding:2px;
+}
+.leaflet-popup-content{
+  margin:12px 16px !important;
+  font-size:13.5px;line-height:1.9;color:#33415c;
+}
+.leaflet-popup-content b{color:#1e3c72}
+.leaflet-popup-tip{box-shadow:0 4px 12px rgba(13,42,77,.2)}
+.leaflet-popup-close-button{color:#98a3b8 !important;padding:6px 8px 0 0 !important}
+
+/* ===== 测量结果提示 ===== */
+.measureTip{
+  color:#e74c3c !important;font-weight:600;font-size:13px !important;
+  text-shadow:0 1px 2px #fff;
+}
+
+/* ===== 统计面板 ===== */
+#statsPanel{
+  position:absolute;top:16px;right:16px;z-index:950;width:320px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-radius:14px;box-shadow:0 8px 32px rgba(13,42,77,.25);
+  display:none;overflow:hidden;
+}
+#statsPanel .stats-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 6px;
+}
+#statsPanel .stats-head h3{
+  font-size:14px;color:#1e3c72;display:flex;align-items:center;gap:8px;
+}
+#statsPanel .stats-head h3::before{content:'';width:8px;height:8px;border-radius:2px;background:#2196f3}
+#statsClose{
+  cursor:pointer;color:#98a3b8;font-size:20px;line-height:1;padding:2px 6px;
+  transition:color .2s;
+}
+#statsClose:hover{color:#e74c3c}
+#chartCount,#chartArea{width:100%;height:220px}
+
+/* ===== 导览卡片 ===== */
+#tourCard{
+  position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+  z-index:950;width:420px;
+  background:rgba(255,255,255,.95);backdrop-filter:blur(10px);
+  border-radius:14px;box-shadow:0 8px 32px rgba(13,42,77,.3);
+  padding:16px 20px;display:none;
+}
+#tourCard .tour-tag{
+  display:inline-block;font-size:11px;color:#fff;
+  background:linear-gradient(135deg,#2a5298,#4fc3f7);
+  border-radius:10px;padding:2px 10px;margin-bottom:8px;letter-spacing:1px;
+}
+#tourCard .tour-title{font-size:17px;font-weight:600;color:#1e3c72;margin-bottom:4px}
+#tourCard .tour-desc{font-size:13px;color:#667;min-height:20px}
+#tourCard .tour-ops{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}
+#tourCard .tour-ops button{
+  border:none;cursor:pointer;border-radius:8px;
+  padding:6px 14px;font-size:12.5px;background:#eef2f9;color:#33415c;
+  transition:all .2s;
+}
+#tourCard .tour-ops button:hover{background:#dbe6f5;color:#1e3c72}
+#tourCard .tour-ops #tourEnd{background:#fdecea;color:#e74c3c}
+#tourCard .tour-ops #tourEnd:hover{background:#f9d3d0}
+#tourCard .tour-progress{
+  position:absolute;top:0;left:0;height:3px;border-radius:14px 14px 0 0;
+  background:linear-gradient(90deg,#4fc3f7,#2196f3);
+  transition:width .6s;
+}
+
+/* ===== 坐标拾取 ===== */
+#coordBar{
+  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+  z-index:900;background:rgba(13,42,77,.82);color:#fff;
+  border-radius:18px;padding:5px 18px;font-size:12px;cursor:pointer;
+  letter-spacing:.5px;backdrop-filter:blur(4px);
+  transition:background .2s;
+}
+#coordBar:hover{background:rgba(13,42,77,.95)}
+#coordBar .copied{color:#4fc3f7}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="brand">湖北师范大学 · 数字化校园<span class="subtitle">CAMPUS WEBGIS</span></div>
+  <div id="searchBox">
+    <input id="searchInput" placeholder="搜索校园地名，如：教学楼">
+    <button id="btnSearch">搜索</button>
+  </div>
+</header>
+
+<div id="mapWrap">
+  <div id="sidebar">
+    <h3>图层控制</h3>
+    <div id="layerControl">
+      <label><input type="checkbox" checked id="ckRoad"><span class="dot" style="background:#ff7700"></span>道路</label>
+      <label><input type="checkbox" checked id="ckDorm"><span class="dot" style="background:#ff9999"></span>宿舍</label>
+      <label><input type="checkbox" checked id="ckTeach"><span class="dot" style="background:#66cc66"></span>教学楼</label>
+      <label><input type="checkbox" checked id="ckDining"><span class="dot" style="background:#dddd44"></span>食堂</label>
+      <label><input type="checkbox" checked id="ckSport"><span class="dot" style="background:#6699dd"></span>运动场</label>
+    </div>
+    <div class="divider"></div>
+    <h3>工具</h3>
+    <div id="toolPanel">
+      <div class="btns">
+        <button id="btnHome">回到校园</button>
+        <button id="btnDist">测距</button>
+        <button id="btnArea">测面</button>
+        <button id="btnClear">清除</button>
+        <button id="btnTour">校园导览</button>
+        <button id="btnStats">统计图表</button>
+      </div>
+      <div class="hint">测量时单击加点，双击结束</div>
+    </div>
+  </div>
+
+  <div id="legend">
+    <h4>图例</h4>
+    <div class="row"><span class="swatch" style="background:#ff7700"></span>道路</div>
+    <div class="row"><span class="swatch" style="background:#ffaaaa"></span>宿舍</div>
+    <div class="row"><span class="swatch" style="background:#99ee99"></span>教学楼</div>
+    <div class="row"><span class="swatch" style="background:#ffff99"></span>食堂</div>
+    <div class="row"><span class="swatch" style="background:#88bbee"></span>运动场</div>
+  </div>
+
+  <div id="map"></div>
+
+  <div id="tourCard">
+    <div class="tour-progress" id="tourProgress"></div>
+    <span class="tour-tag" id="tourTag">校园导览</span>
+    <div class="tour-title" id="tourTitle"></div>
+    <div class="tour-desc" id="tourDesc"></div>
+    <div class="tour-ops">
+      <button id="tourPrev">上一站</button>
+      <button id="tourNext">下一站</button>
+      <button id="tourEnd">结束导览</button>
+    </div>
+  </div>
+
+  <div id="statsPanel">
+    <div class="stats-head">
+      <h3>校园要素统计</h3>
+      <span id="statsClose">×</span>
+    </div>
+    <div id="chartCount"></div>
+    <div id="chartArea"></div>
+  </div>
+
+  <div id="coordBar">点击地图任意位置拾取坐标</div>
+</div>
+
+<script>
+var map = L.map('map').setView([30.2245,115.0696],14);
+
+var tdtKey = '545d2859d756149f1c782b240f5b78ee'; // 到 https://console.tianditu.gov.cn 申请
+
+// 天地图图层工厂：type 传瓦片类型代码
+function tdtLayer(type){
+  return L.tileLayer('https://t{s}.tianditu.gov.cn/DataServer?T='+type+'&x={x}&y={y}&l={z}&tk={key}', {
+    subdomains:['0','1','2','3','4','5','6','7'],
+    key: tdtKey,
+    maxZoom: 18,
+    attribution: '天地图'
+  });
+}
+
+// 影像底图（影像 + 影像注记），默认展示
+var imageryBase = L.layerGroup([tdtLayer('img_w'), tdtLayer('cia_w')]).addTo(map);
+// 矢量底图（矢量线划 + 矢量注记）
+var vectorBase = L.layerGroup([tdtLayer('vec_w'), tdtLayer('cva_w')]);
+
+// 底图切换控件（单选）
+L.control.layers(
+  {'影像底图': imageryBase, '矢量底图': vectorBase}, // 底图层，互斥切换
+  null,                                          // 覆盖层暂用左侧复选框面板管理
+  {position:'topright', collapsed:false}
+).addTo(map);
+
+// 比例尺控件
+L.control.scale({imperial:false, position:'bottomleft'}).addTo(map);
+
+var layerObj = {};
+var featureIndex = []; // 搜索索引：{name, layer, key}
+var styleObj = {
+  road:{color:"#ff7700",weight:3},
+  dormitory:{color:"#ff6666",fillColor:"#ffaaaa",fillOpacity:0.6},
+  TeachingBuildings:{color:"#22aa22",fillColor:"#99ee99",fillOpacity:0.6},
+  DiningHall:{color:"#dddd22",fillColor:"#ffff99",fillOpacity:0.6},
+  SportsGround:{color:"#4488dd",fillColor:"#88bbee",fillOpacity:0.6}
+}
+
+function loadGeo(url,style,key){
+  fetch(url).then(res=>res.json()).then(data=>{
+    layerObj[key] = L.geoJSON(data,{
+      style:style,
+      onEachFeature:function(feature,layer){
+        if(feature.properties){
+          // 兼容 Name/name、Area/area 两种字段命名
+          var p = feature.properties;
+          var name = p.Name || p.name || '未命名';
+          var area = p.Area != null ? p.Area : (p.area != null ? p.area : '—');
+          var pop = `<b>名称：</b>${name}<br><b>面积：</b>${area} ㎡`;
+          layer.bindPopup(pop);
+          // 悬停提示 + 高亮
+          layer.bindTooltip(name,{sticky:true,direction:'top'});
+          featureIndex.push({name:name,area:parseFloat(area)||0,layer:layer,key:key});
+          layer.on('mouseover',function(e){
+            e.target.setStyle({weight:6,color:'#ff00ff'});
+          });
+          layer.on('mouseout',function(e){
+            layerObj[key].resetStyle(e.target);
+          });
+        }
+      }
+    }).addTo(map);
+  })
+  .catch(function(err){
+    console.error('图层加载失败：' + url, err);
+  })
+}
+
+loadGeo("road.geojson",styleObj.road,"road");
+loadGeo("dormitory.geojson",styleObj.dormitory,"dormitory");
+loadGeo("TeachingBuildings.geojson",styleObj.TeachingBuildings,"teach");
+loadGeo("DiningHall.geojson",styleObj.DiningHall,"dining");
+loadGeo("SportsGround.geojson",styleObj.SportsGround,"sport");
+
+document.getElementById("ckRoad").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.road):map.removeLayer(layerObj.road);
+}
+document.getElementById("ckDorm").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.dormitory):map.removeLayer(layerObj.dormitory);
+}
+document.getElementById("ckTeach").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.teach):map.removeLayer(layerObj.teach);
+}
+document.getElementById("ckDining").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.dining):map.removeLayer(layerObj.dining);
+}
+document.getElementById("ckSport").onchange = e=>{
+  e.target.checked?map.addLayer(layerObj.sport):map.removeLayer(layerObj.sport);
+}
+
+/* ================= 搜索定位 ================= */
+function doSearch(){
+  var kw = document.getElementById("searchInput").value.trim();
+  if(!kw) return;
+  var hit = featureIndex.find(f=>f.name && f.name.indexOf(kw)>=0);
+  if(!hit){ alert("未找到：" + kw); return; }
+  // 飞行定位
+  if(hit.layer.getBounds){
+    map.flyToBounds(hit.layer.getBounds().pad(0.4),{maxZoom:18});
+  }else{
+    map.flyTo(hit.layer.getLatLng(),18);
+  }
+  // 高亮闪烁 2 秒后恢复
+  hit.layer.setStyle({weight:7,color:'#ff00ff',fillColor:'#ff00ff'});
+  setTimeout(function(){ layerObj[hit.key].resetStyle(hit.layer); },2000);
+  setTimeout(function(){ hit.layer.openPopup(); },900);
+}
+document.getElementById("btnSearch").onclick = doSearch;
+document.getElementById("searchInput").onkeydown = e=>{
+  if(e.key==='Enter') doSearch();
+}
+
+/* ================= 回到校园 ================= */
+document.getElementById("btnHome").onclick = function(){
+  map.flyTo([30.2245,115.0696],14);
+}
+
+/* ================= 测距 / 测面 ================= */
+var measure = {mode:null, points:[]};
+var measureGroup = L.layerGroup().addTo(map);
+
+function updateBtns(){
+  document.getElementById("btnDist").classList.toggle("active",measure.mode==='dist');
+  document.getElementById("btnArea").classList.toggle("active",measure.mode==='area');
+}
+function startMeasure(mode){
+  if(measure.mode===mode){ stopMeasure(); return; } // 再点一次取消
+  stopMeasure();
+  measure.mode = mode;
+  measure.points = [];
+  map.doubleClickZoom.disable();
+  map.getContainer().style.cursor = 'crosshair';
+  updateBtns();
+}
+function stopMeasure(){
+  measure.mode = null;
+  map.doubleClickZoom.enable();
+  map.getContainer().style.cursor = '';
+  updateBtns();
+}
+function fmtLen(m){
+  return m>=1000 ? (m/1000).toFixed(2)+' km' : m.toFixed(1)+' m';
+}
+function fmtArea(a){
+  return a>=1000000 ? (a/1000000).toFixed(3)+' km²' : a.toFixed(1)+' ㎡';
+}
+// 球面多边形面积（平方米）
+function geoArea(pts){
+  var area = 0;
+  for(var i=0;i<pts.length;i++){
+    var p1 = pts[i], p2 = pts[(i+1)%pts.length];
+    area += (p2.lng-p1.lng)*Math.PI/180 * (2 + Math.sin(p1.lat*Math.PI/180) + Math.sin(p2.lat*Math.PI/180));
+  }
+  return Math.abs(area * 6378137*6378137/2);
+}
+function showMeasureTip(latlng,html){
+  L.tooltip({permanent:true,direction:'top',className:'measureTip'})
+    .setLatLng(latlng).setContent(html).addTo(measureGroup);
+}
+function redrawMeasure(){
+  measureGroup.clearLayers();
+  measure.points.forEach(function(p){
+    L.circleMarker(p,{radius:4,color:'#333',fillColor:'#fff',fillOpacity:1}).addTo(measureGroup);
+  });
+  var pts = measure.points;
+  if(measure.mode==='dist' && pts.length>=2){
+    L.polyline(pts,{color:'#d9534f',weight:3,dashArray:'6,6'}).addTo(measureGroup);
+    var total = 0;
+    for(var i=1;i<pts.length;i++) total += pts[i-1].distanceTo(pts[i]);
+    showMeasureTip(pts[pts.length-1],'总长：'+fmtLen(total));
+  }
+  if(measure.mode==='area' && pts.length>=3){
+    L.polygon(pts,{color:'#d9534f',weight:2,fillColor:'#d9534f',fillOpacity:0.2}).addTo(measureGroup);
+    var per = 0;
+    for(var i=1;i<pts.length;i++) per += pts[i-1].distanceTo(pts[i]);
+    per += pts[0].distanceTo(pts[pts.length-1]);
+    showMeasureTip(pts[pts.length-1],'周长：'+fmtLen(per)+'<br>面积：'+fmtArea(geoArea(pts)));
+  }
+}
+map.on('click',function(e){
+  if(!measure.mode) return;
+  measure.points.push(e.latlng);
+  redrawMeasure();
+});
+map.on('dblclick',function(){
+  if(!measure.mode) return;
+  measure.points.pop(); // 去掉双击多加的点
+  redrawMeasure();
+  stopMeasure();
+});
+document.getElementById("btnDist").onclick = function(){ startMeasure('dist'); };
+document.getElementById("btnArea").onclick = function(){ startMeasure('area'); };
+document.getElementById("btnClear").onclick = function(){
+  measureGroup.clearLayers();
+  stopMeasure();
+};
+
+/* ================= 坐标拾取 ================= */
+var coordBar = document.getElementById("coordBar");
+map.on('click',function(e){
+  coordBar.innerHTML = '经度 ' + e.latlng.lng.toFixed(6) + '　纬度 ' + e.latlng.lat.toFixed(6) + '（点击复制）';
+  coordBar.dataset.coord = e.latlng.lng.toFixed(6) + ',' + e.latlng.lat.toFixed(6);
+});
+coordBar.onclick = function(){
+  if(!coordBar.dataset.coord) return;
+  var text = coordBar.dataset.coord;
+  var ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand('copy'); }catch(err){}
+  document.body.removeChild(ta);
+  coordBar.innerHTML = '<span class="copied">已复制：' + text + '</span>';
+};
+
+/* ================= 统计图表 ================= */
+var catName = {road:'道路',dormitory:'宿舍',teach:'教学楼',dining:'食堂',sport:'运动场'};
+var catColor = {road:'#ff7700',dormitory:'#ff9999',teach:'#66cc66',dining:'#dddd44',sport:'#6699dd'};
+var chartCount = null, chartArea = null;
+
+document.getElementById("btnStats").onclick = function(){
+  var panel = document.getElementById("statsPanel");
+  if(panel.style.display==='block'){ panel.style.display='none'; return; }
+  panel.style.display='block';
+
+  // 汇总数据
+  var counts = {}, areas = {};
+  featureIndex.forEach(function(f){
+    counts[f.key] = (counts[f.key]||0) + 1;
+    if(f.area){ areas[f.key] = (areas[f.key]||0) + f.area; }
+  });
+  var cats = Object.keys(catName);
+
+  if(chartCount){ chartCount.dispose(); chartArea.dispose(); }
+  chartCount = echarts.init(document.getElementById("chartCount"));
+  chartArea = echarts.init(document.getElementById("chartArea"));
+
+  chartCount.setOption({
+    title:{text:'各要素数量（个）',left:'center',textStyle:{fontSize:13,color:'#33415c'}},
+    tooltip:{trigger:'axis'},
+    grid:{left:40,right:20,top:40,bottom:30},
+    xAxis:{type:'category',data:cats.map(function(k){return catName[k]}),
+           axisLabel:{fontSize:11,color:'#667'}},
+    yAxis:{type:'value',axisLabel:{fontSize:11,color:'#667'},splitLine:{lineStyle:{color:'#eee'}}},
+    series:[{
+      type:'bar',barWidth:'45%',
+      data:cats.map(function(k){return counts[k]||0}),
+      itemStyle:{borderRadius:[5,5,0,0],color:function(p){return catColor[cats[p.dataIndex]]||'#2196f3'}},
+      label:{show:true,position:'top',fontSize:11,color:'#33415c'}
+    }]
+  });
+
+  var areaData = cats.filter(function(k){return areas[k]})
+    .map(function(k){return {name:catName[k],value:Math.round(areas[k]),itemStyle:{color:catColor[k]}}});
+  chartArea.setOption({
+    title:{text:'建筑面积占比（㎡）',left:'center',textStyle:{fontSize:13,color:'#33415c'}},
+    tooltip:{trigger:'item',formatter:'{b}<br/>面积：{c} ㎡（{d}%）'},
+    legend:{bottom:0,itemWidth:12,itemHeight:8,textStyle:{fontSize:11,color:'#667'}},
+    series:[{
+      type:'pie',radius:['38%','62%'],center:['50%','48%'],
+      label:{formatter:'{d}%',fontSize:11,color:'#33415c'},
+      data:areaData.length?areaData:[{name:'暂无面积数据',value:0,itemStyle:{color:'#ccc'}}]
+    }]
+  });
+};
+document.getElementById("statsClose").onclick = function(){
+  document.getElementById("statsPanel").style.display='none';
+};
+
+/* ================= 校园导览 ================= */
+var tourSteps = null, tourIdx = 0, tourTimer = null;
+
+function buildTour(){
+  var steps = [{
+    title:'湖北师范大学 · 校园总览',
+    desc:'欢迎来到数字化校园导览，接下来将依次带你飞越各个功能区',
+    latlng:[30.2245,115.0696], zoom:15
+  }];
+  ['dormitory','teach','dining','sport','road'].forEach(function(k){
+    if(!layerObj[k]) return;
+    var layers = [];
+    layerObj[k].eachLayer(function(l){ layers.push(l); });
+    if(!layers.length) return;
+    var p = layers[0].feature.properties || {};
+    var name = p.Name || p.name || catName[k];
+    var descMap = {
+      dormitory:'学生生活区，绿树环绕，安静宜居',
+      teach:'教学核心区，学子求知的殿堂',
+      dining:'校园美食聚集地',
+      sport:'挥洒汗水的运动天地',
+      road:'四通八达的校园路网'
+    };
+    steps.push({
+      title:catName[k] + ' · ' + name,
+      desc:'本区共 ' + layers.length + ' 个要素，' + descMap[k],
+      bounds:layers[0].getBounds()
+    });
+  });
+  return steps;
+}
+function goTourStep(i){
+  clearTimeout(tourTimer);
+  tourIdx = Math.max(0, Math.min(i, tourSteps.length-1));
+  var s = tourSteps[tourIdx];
+  document.getElementById("tourTitle").textContent = s.title;
+  document.getElementById("tourDesc").textContent = s.desc;
+  document.getElementById("tourProgress").style.width = ((tourIdx+1)/tourSteps.length*100) + '%';
+  document.getElementById("tourTag").textContent = '第 ' + (tourIdx+1) + ' / ' + tourSteps.length + ' 站';
+  if(s.bounds){
+    map.flyToBounds(s.bounds.pad(0.6),{maxZoom:18,duration:2});
+  }else{
+    map.flyTo(s.latlng, s.zoom, {duration:2});
+  }
+  // 自动进入下一站
+  tourTimer = setTimeout(function(){
+    if(tourIdx < tourSteps.length-1) goTourStep(tourIdx+1);
+    else endTour();
+  }, 6000);
+}
+function endTour(){
+  clearTimeout(tourTimer);
+  tourSteps = null;
+  document.getElementById("tourCard").style.display='none';
+}
+document.getElementById("btnTour").onclick = function(){
+  if(tourSteps){ endTour(); return; } // 再点一次结束
+  tourSteps = buildTour();
+  if(tourSteps.length < 2){ alert('校园图层尚未加载完成，请稍后再试'); tourSteps = null; return; }
+  document.getElementById("tourCard").style.display='block';
+  goTourStep(0);
+};
+document.getElementById("tourPrev").onclick = function(){ if(tourSteps) goTourStep(tourIdx-1); };
+document.getElementById("tourNext").onclick = function(){ if(tourSteps) goTourStep(tourIdx+1); };
+document.getElementById("tourEnd").onclick = endTour;
+</script>
+</body>
+</html>
