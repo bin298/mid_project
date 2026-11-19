@@ -36,6 +36,7 @@
     if (level.indexOf('985') >= 0) return '985';
     if (level.indexOf('211') >= 0) return '211';
     if (level.indexOf('省重点') >= 0) return '省重点';
+    if (level.indexOf('专科') >= 0) return '高职';
     return '省属';
   }
 
@@ -53,9 +54,7 @@
     { href: 'recommendation.html', label: '志愿辅助' },
     { href: 'course-share.html', label: '课程共享' },
     { href: 'spatial-analysis.html', label: '均衡性分析' },
-    { href: 'cooperation.html', label: '合作网络' },
     { href: 'dashboard.html', label: '数字驾驶舱' },
-    { href: 'campus.html', label: '校园实景' },
   ];
 
   function renderHeader(activeHref) {
@@ -121,6 +120,7 @@
       { label: '211', value: '211' },
       { label: '省重点', value: '省重点' },
       { label: '省属', value: '省属' },
+      { label: '高职（专科）', value: '专科' },
     ],
   };
 

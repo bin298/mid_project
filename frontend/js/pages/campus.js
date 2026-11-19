@@ -1,11 +1,10 @@
 /**
- * 校园实景页：左上角「更改校园实景」面板选学校，统一使用天地图影像视图
+ * 校园实景模块：已融合进数字驾驶舱页面（dashboard.html #campus 区块）
+ * - 左上角「更改校园实景」面板选学校，影像实景视图
  * - 湖北师范大学（hbnu）：额外叠加校园矢量图层（道路/宿舍/教学楼/食堂/运动场）
  * - 其他高校：按校园面积估算的范围圈 + 信息卡
  */
 (function () {
-  App.renderHeader('campus.html');
-
   var DB = App.DB;
   var state = { selectedId: 'hbnu', keyword: '' };
 
@@ -71,6 +70,10 @@
         .then(function (data) {
           var group = L.geoJSON(data, {
             style: cfg.style,
+            // geojson 为 WGS-84，高德底图下做正向 GCJ 校正，WGS 底图直出
+            coordsToLatLng: function (coords) {
+              return window.Geo.wgsToLeaflet(coords[0], coords[1], map.__gcj);
+            },
             onEachFeature: function (feature, layer) {
               var p = feature.properties || {};
               var name = p.Name || p.name || '未命名';
@@ -108,7 +111,7 @@
   function showGeneric(uni) {
     clearHbnu();
     campusLayer.clearLayers();
-    var latlng = window.Geo.toLeaflet(uni.lng, uni.lat);
+    var latlng = window.Geo.toLeaflet(uni.lng, uni.lat, map.__gcj);
 
     // 校园面积（亩）→ 等效圆半径（米）
     var radius = Math.max(300, Math.sqrt((uni.area || 1000) * 666.7 / Math.PI));
@@ -135,7 +138,7 @@
       '<div class="info-row"><span>地址</span><b style="text-align:right">' + App.esc(uni.address) + '</b></div>' +
       '<div class="info-row" style="padding-top:8px"><a href="university.html?id=' + encodeURIComponent(uni.id) + '" style="color:var(--c-primary);font-weight:600">查看该校档案 →</a></div>';
 
-    hintEl.textContent = uni.name + ' · 天地图影像实景（校园范围按 ' + App.formatNumber(uni.area) + ' 亩估算）';
+    hintEl.textContent = uni.name + ' · 影像实景（校园范围按 ' + App.formatNumber(uni.area) + ' 亩估算）';
     hintEl.classList.remove('is-hidden');
     infoEl.classList.remove('is-hidden');
   }

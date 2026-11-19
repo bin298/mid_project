@@ -11,7 +11,7 @@
     level: '',
     type: '',
     layers: { markers: true, heat: false, isochrone: false },
-    tileStyle: 'tdtImg',
+    tileStyle: 'amapSat',
     viewMode: '2d',
     selected: null,
   };
@@ -212,7 +212,7 @@
       renderStats();
       renderMapLayers();
       var city = DB.cities.filter(function (c) { return c.name === id; })[0];
-      if (city) map.flyTo(window.Geo.toLeaflet(city.lng, city.lat), 9, { duration: 0.9 });
+      if (city) map.flyTo(window.Geo.toLeaflet(city.lng, city.lat, map.__gcj), 9, { duration: 0.9 });
     }
   });
 
@@ -233,7 +233,7 @@
     state.layers.isochrone = true;
 
     renderMapLayers();
-    map.flyTo(window.Geo.toLeaflet(uni.lng, uni.lat), Math.max(11, map.getZoom()), { duration: 0.9 });
+    map.flyTo(window.Geo.toLeaflet(uni.lng, uni.lat, map.__gcj), Math.max(11, map.getZoom()), { duration: 0.9 });
 
     var drawer = document.getElementById('drawer');
     drawer.classList.remove('is-hidden');
@@ -367,7 +367,7 @@
           });
           viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#dfe7f3');
 
-          var colors = { '985': '#1d4ed8', '211': '#0d9488', 省重点: '#7c3aed', 省属: '#64748b' };
+          var colors = { '985': '#0071e3', '211': '#34c759', 省重点: '#af52de', 省属: '#8e8e93' };
           filtered().forEach(function (u) {
             if (!isFinite(u.lng) || !isFinite(u.lat)) return;
             var color = Cesium.Color.fromCssColorString(colors[App.levelShort(u.level)] || '#64748b');

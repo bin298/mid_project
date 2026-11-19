@@ -231,7 +231,7 @@
       var color = colorOf(index);
       if (cell.polygon.length >= 3) {
         L.polygon(
-          cell.polygon.map(function (p) { return [p[1], p[0]]; }),
+          cell.polygon.map(function (p) { return window.Geo.toLeaflet(p[0], p[1], map.__gcj); }),
           {
             color: color,
             weight: 1.2,
@@ -268,7 +268,7 @@
     pathLayer.clearLayers();
     var school = DB.highSchools.filter(function (s) { return s.id === state.schoolId; })[0];
 
-    L.circleMarker(window.Geo.toLeaflet(school.lng, school.lat), {
+    L.circleMarker(window.Geo.toLeaflet(school.lng, school.lat, map.__gcj), {
       radius: 9, color: '#fff', weight: 3,
       fillColor: '#f59e0b', fillOpacity: 1,
     })
@@ -282,8 +282,8 @@
 
     rows.forEach(function (row, index) {
       var color = colorOf(index);
-      var from = window.Geo.toLeaflet(school.lng, school.lat);
-      var to = window.Geo.toLeaflet(row.uni.lng, row.uni.lat);
+      var from = window.Geo.toLeaflet(school.lng, school.lat, map.__gcj);
+      var to = window.Geo.toLeaflet(row.uni.lng, row.uni.lat, map.__gcj);
       // 中点弯曲的弧线，模拟公路走向
       var mid = [(from[0] + to[0]) / 2 + 0.18, (from[1] + to[1]) / 2 + 0.18];
       L.polyline([from, mid, to], {

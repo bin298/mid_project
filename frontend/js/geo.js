@@ -1,8 +1,10 @@
 /**
  * 地理工具（window.Geo）
  *
- * 高德底图使用 GCJ-02，高校坐标多为 WGS-84，直接叠加会出现数百米偏移，
- * 因此地图展示前统一做 WGS-84 -> GCJ-02 转换。
+ * 项目数据坐标统一为 WGS-84（天地图/谷歌地球拾取系）。
+ * 高德底图为 GCJ-02，叠加 WGS-84 数据会偏移数百米，
+ * 因此在高德底图下绘制前统一做 WGS-84 -> GCJ-02 正向转换；
+ * 天地图 / Esri / OSM 底图（WGS 对齐）则直出。
  */
 (function () {
   var PI = Math.PI;
@@ -43,11 +45,30 @@
     return [lng + dLng, lat + dLat];
   }
 
-  /** 返回 [lat, lng] 供 Leaflet 使用；convert=false 表示坐标已是 GCJ-02 */
-  function toLeaflet(lng, lat, convert) {
-    if (convert === false) return [lat, lng];
-    var gcj = wgs84ToGcj02(lng, lat);
-    return [gcj[1], gcj[0]];
+  /** GCJ-02 → WGS-84（迭代反推，误差 < 1m） */
+  function gcj02ToWgs84(lng, lat) {
+    if (outOfChina(lng, lat)) return [lng, lat];
+    var wgs = [lng, lat];
+    for (var i = 0; i < 2; i++) {
+      var gcj = wgs84ToGcj02(wgs[0], wgs[1]);
+      wgs = [lng - (gcj[0] - lng), lat - (gcj[1] - lat)];
+    }
+    return wgs;
+  }
+
+  /**
+   * 页面数据坐标（WGS-84）→ [lat, lng]。
+   * gcj=true（高德底图）：正向偏移到 GCJ-02；gcj=false（天地图/Esri/OSM）：直出。
+   */
+  function toLeaflet(lng, lat, gcj) {
+    if (!gcj) return [lat, lng];
+    var g = wgs84ToGcj02(lng, lat);
+    return [g[1], g[0]];
+  }
+
+  /** WGS-84 数据（校园 geojson 等）→ [lat, lng]，与 toLeaflet 同义，语义更明确 */
+  function wgsToLeaflet(lng, lat, gcj) {
+    return toLeaflet(lng, lat, gcj);
   }
 
   /** Haversine 距离，单位：公里 */
@@ -64,7 +85,9 @@
 
   window.Geo = {
     wgs84ToGcj02: wgs84ToGcj02,
+    gcj02ToWgs84: gcj02ToWgs84,
     toLeaflet: toLeaflet,
+    wgsToLeaflet: wgsToLeaflet,
     haversine: haversine,
   };
 })();

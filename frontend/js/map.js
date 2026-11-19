@@ -1,11 +1,14 @@
 /**
  * Leaflet 地图封装（window.MapKit）
  *
- * 底图：天地图（与 campus-web 一致），影像/矢量可切换；
- * 天地图基于 CGCS2000（与 WGS-84 对齐），高校坐标无需 GCJ-02 偏移。
+ * 底图源：高德（GCJ-02，默认，免 key）/ Esri 卫星 / OSM（均免 key）；
+ * 天地图需要"浏览器端"类型的 tk（console.tianditu.gov.cn 申请），key 无效时自动降级。
+ * 切换底图时自动标记 map.__gcj：项目数据统一 WGS-84，
+ * 高德底图下绘制时自动做 WGS-84 → GCJ-02 正向偏移校正，其余底图直出。
  */
 (function () {
-  var TDT_KEY = '545d2859d756149f1c782b240f5b78ee'; // https://console.tianditu.gov.cn 申请
+  // 天地图 key：必须是天地图控制台申请的 tk，高德/其他平台的 key 用在这里会 403
+  var TDT_KEY = '65f9ae09b1fc2dc143e1276b081e961f';
 
   function tdtLayer(type) {
     return L.tileLayer(
@@ -13,16 +16,44 @@
       {
         subdomains: ['0', '1', '2', '3', '4', '5', '6', '7'],
         maxZoom: 18,
-        attribution: '天地图',
+        attribution: '高德',
       },
     );
   }
 
+  function amapLayer(styleId) {
+    return L.tileLayer(
+      'https://webst0{s}.is.autonavi.com/appmaptile?style=' + styleId + '&x={x}&y={y}&z={z}',
+      { subdomains: ['1', '2', '3', '4'], maxZoom: 18, attribution: '© 高德地图' },
+    );
+  }
+
+  function esriLayer(path) {
+    return L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/' + path + '/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 18, attribution: '© Esri' },
+    );
+  }
+
   var TILES = {
-    // 影像底图（影像 + 影像注记），默认展示
-    tdtImg: { name: '影像底图', layers: function () { return [tdtLayer('img_w'), tdtLayer('cia_w')]; } },
-    // 矢量底图（矢量线划 + 矢量注记）
-    tdtVec: { name: '矢量底图', layers: function () { return [tdtLayer('vec_w'), tdtLayer('cva_w')]; } },
+    // 默认：高德卫星影像（无需 key，国内访问快；GCJ-02，数据绘制时自动偏移校正）
+    amapSat: { name: '卫星影像', gcj: true, layers: function () { return [amapLayer('6')]; } },
+    // 高德标准矢量（线划 + 中文注记）
+    amapVec: { name: '标准地图', gcj: true, layers: function () { return [amapLayer('7')]; } },
+    // Esri 全球卫星影像 + 地名注记（WGS-84 对齐，无需 key）
+    esriImg: {
+      name: '影像底图',
+      layers: function () {
+        return [
+          esriLayer('World_Imagery'),
+          esriLayer('Reference/World_Boundaries_and_Places'),
+        ];
+      },
+    },
+    // 天地图影像（影像 + 影像注记）
+    tdtImg: { name: '天地图影像', layers: function () { return [tdtLayer('img_w'), tdtLayer('cia_w')]; } },
+    // 天地图矢量（矢量线划 + 矢量注记）
+    tdtVec: { name: '天地图矢量', layers: function () { return [tdtLayer('vec_w'), tdtLayer('cva_w')]; } },
     osm: {
       name: 'OSM',
       layers: function () {
@@ -37,10 +68,10 @@
   };
 
   var STYLE_MAP = {
-    '985': { size: 22, color: '#1d4ed8' },
-    '211': { size: 19, color: '#0d9488' },
-    省重点: { size: 17, color: '#7c3aed' },
-    省属: { size: 15, color: '#64748b' },
+    '985': { size: 22, color: '#0071e3' },
+    '211': { size: 19, color: '#34c759' },
+    省重点: { size: 17, color: '#af52de' },
+    省属: { size: 15, color: '#8e8e93' },
   };
 
   function styleOf(level, point) {
@@ -77,7 +108,12 @@
       zoomControl: false,
       preferCanvas: true,
     });
-    setTile(map, opts.tileStyle || 'tdtImg');
+    setTile(map, opts.tileStyle || 'amapSat');
+    // 传入的 center 是 WGS-84，按当前底图坐标系校正后重新定位
+    if (opts.center) {
+      var c = opts.center;
+      map.setView(toLatLng({ lat: c[0], lng: c[1] }, map.__gcj), opts.zoom === undefined ? 8 : opts.zoom);
+    }
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     window.setTimeout(function () { map.invalidateSize(); }, 200);
     return map;
@@ -86,14 +122,38 @@
   /** 切换底图（天地图底图为一组瓦片：线划 + 注记），触发 basemapchange 事件 */
   function setTile(map, style) {
     if (map.__tileGroup) map.removeLayer(map.__tileGroup);
-    var config = TILES[style] || TILES.tdtImg;
+    var config = TILES[style] || TILES.amapSat;
     map.__tileGroup = L.layerGroup(config.layers()).addTo(map);
+    // 高德底图为 GCJ-02，标记后所有 WGS-84 数据绘制时自动正向偏移校正
+    map.__gcj = !!config.gcj;
+    attachFallback(map, style);
     map.fire('basemapchange', { style: style, name: config.name });
   }
 
-  /** [lng, lat] -> [lat, lng]；天地图为 WGS-84 对齐，无需偏移转换 */
-  function toLatLng(point) {
-    return [point.lat, point.lng];
+  /**
+   * 底图瓦片连续 4 次加载失败时自动降级：天地图 → Esri 影像 → OSM。
+   */
+  function attachFallback(map, style) {
+    var next = style.indexOf('tdt') === 0 ? 'esriImg' : style === 'esriImg' ? 'osm' : style === 'amapSat' || style === 'amapVec' ? 'esriImg' : null;
+    if (!next) return;
+    var errors = 0;
+    var fired = false;
+    map.__tileGroup.getLayers().forEach(function (layer) {
+      layer.on('tileerror', function () {
+        if (fired) return;
+        errors += 1;
+        if (errors >= 4) {
+          fired = true;
+          setTile(map, next);
+          map.fire('basemapfallback');
+        }
+      });
+    });
+  }
+
+  /** 数据坐标(WGS-84) -> [lat, lng]；高德底图(gcj=true)时正向偏移校正 */
+  function toLatLng(point, gcj) {
+    return window.Geo.toLeaflet(point.lng, point.lat, gcj);
   }
 
   /** 聚合标注图层：update(points, activeId) 全量重建 */
@@ -133,7 +193,7 @@
         markers = {};
         (points || []).forEach(function (point) {
           if (!isFinite(point.lng) || !isFinite(point.lat)) return;
-          var latlng = toLatLng(point);
+          var latlng = toLatLng(point, map.__gcj);
           var style = styleOf(point.level, point);
           var marker = L.marker(latlng, {
             icon: createIcon(point),
@@ -174,7 +234,7 @@
         var latlngs = points
           .filter(function (p) { return isFinite(p.lng) && isFinite(p.lat); })
           .map(function (p) {
-            var ll = toLatLng(p);
+            var ll = toLatLng(p, map.__gcj);
             return [ll[0], ll[1], p.weight === undefined ? 0.8 : p.weight];
           });
         layer = L.heatLayer(latlngs, {
@@ -210,7 +270,7 @@
       update: function (center, times, speed) {
         clear();
         if (!center) return;
-        var latlng = toLatLng(center);
+        var latlng = toLatLng(center, map.__gcj);
         var sorted = (times || [5, 10, 15]).slice().sort(function (a, b) { return b - a; });
 
         sorted.forEach(function (minutes, index) {

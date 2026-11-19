@@ -48,7 +48,7 @@
     '  <div class="hero-side">' +
     '    <a class="btn is-primary" href="' + App.esc(uni.website) + '" target="_blank" rel="noreferrer">访问学校官网 ↗</a>' +
     (uni.id === 'hbnu'
-      ? '    <a class="btn" href="campus.html">进入校园实景地图 ↗</a>'
+      ? '    <a class="btn" href="dashboard.html#campus">进入校园实景（驾驶舱） ↗</a>'
       : '') +
     '    <span class="mono hero-code">院校代码 ' + (uni.code || '—') + '</span>' +
     '  </div>' +
