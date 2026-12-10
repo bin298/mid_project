@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>交通方式 · 荆楚学苑</title>
+  <title>空间画像 · 荆楚学苑</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="css/main.css?v=29" />
+  <link rel="stylesheet" href="css/main.css?v=32" />
   <style>
     .travel-layout {
       display: grid;
@@ -138,6 +138,92 @@
       border-radius: 0 0 var(--radius) var(--radius);
       overflow: hidden;
     }
+    /* ---------- 12306 车次卡片 ---------- */
+    .train-panel {
+      margin-top: 16px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--c-panel);
+    }
+    .train-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      background: linear-gradient(180deg, var(--c-primary-soft) 0%, rgba(251, 238, 225, 0.4) 100%);
+      border-bottom: 1px solid var(--c-border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--c-primary-dark);
+    }
+    .train-panel-head a {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--c-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .train-panel-head a:hover { text-decoration: underline; }
+    .train-plan {
+      padding: 10px 12px;
+      border-bottom: 1px dashed var(--c-border);
+    }
+    .train-plan:last-child { border-bottom: none; }
+    .train-plan-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--c-muted);
+      margin-bottom: 7px;
+    }
+    .train-plan-title b { color: var(--c-text); font-size: 12px; }
+    .train-row {
+      display: grid;
+      grid-template-columns: 62px 1fr auto 1fr auto;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+    }
+    .train-no {
+      font-family: var(--font-mono, ui-monospace, monospace);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--c-primary);
+    }
+    .train-station { font-size: 12.5px; font-weight: 600; color: var(--c-text); }
+    .train-time { font-size: 11.5px; color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+    .train-arrow { font-size: 11px; color: var(--c-muted); }
+    .train-price {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--c-primary-dark);
+      white-space: nowrap;
+    }
+    .train-transfer {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 2px 62px;
+      font-size: 11px;
+      color: var(--c-muted);
+    }
+    .train-transfer::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1.5px dashed var(--c-primary);
+    }
+    .train-note {
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--c-muted);
+      padding: 8px 12px;
+      background: var(--c-bg);
+    }
     @media (max-width: 1080px) {
       .travel-layout { grid-template-columns: minmax(0, 1fr); }
     }
@@ -151,8 +237,8 @@
       <div class="page">
         <div class="page-head">
           <div>
-            <h1 class="page-title">生源地到高校 · 交通方式规划</h1>
-            <p class="page-sub">输入你的生源地与录取高校，自动规划推荐交通路线（含高铁 / 自驾 / 长途汽车方案与换乘建议）</p>
+            <h1 class="page-title">空间画像 · 生源地到高校</h1>
+            <p class="page-sub">输入生源地与录取高校，查看三种出行画像：高铁可查 12306 车次与换乘，自驾在右侧地图直出路线，长途汽车给出班线与里程。</p>
           </div>
         </div>
 
@@ -163,14 +249,14 @@
               <div class="panel-body">
                 <div class="travel-field">
                   <label for="from-input">出发地（生源地 / 城市 / 高中）</label>
-                  <input id="from-input" class="travel-input" list="city-options" placeholder="如：十堰市 / 十堰一中" value="十堰市" autocomplete="off" />
+                  <input id="from-input" class="travel-input" list="city-options" placeholder="如：襄阳市 / 襄阳五中" value="襄阳市" autocomplete="off" />
                 </div>
                 <div class="travel-swap">
                   <button type="button" id="swap-btn" title="交换出发地与目的地">⇅</button>
                 </div>
                 <div class="travel-field">
                   <label for="to-input">目的地（录取高校）</label>
-                  <input id="to-input" class="travel-input" list="uni-options" placeholder="如：武汉大学 / 湖北师范大学" value="武汉大学" autocomplete="off" />
+                  <input id="to-input" class="travel-input" list="uni-options" placeholder="如：湖北师范大学 / 武汉大学" value="湖北师范大学" autocomplete="off" />
                 </div>
                 <datalist id="city-options"></datalist>
                 <datalist id="uni-options"></datalist>
@@ -189,7 +275,7 @@
                 <div class="route-result" id="route-result"></div>
 
                 <div class="travel-tip">
-                  提示：数据为内置演示路网（以武汉为枢纽的湖北城市连线），里程按城市间距离估算，耗时与费用为参考值。出发地还支持输入省内示范高中名称。
+                  当前示例：襄阳市 → 湖北师范大学。切换到「高铁动车」列出 12306 参考车次与换乘，切换「自驾」在右侧地图沿真实高速公路绘制驾车路径，切换「长途汽车」给出客运班线与里程。里程与耗时按城市间距离估算，为参考值。
                 </div>
               </div>
             </section>
@@ -208,10 +294,10 @@
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="js/data.js?v=29"></script>
-  <script src="js/geo.js?v=29"></script>
-  <script src="js/common.js?v=29"></script>
-  <script src="js/map.js?v=29"></script>
-  <script src="js/pages/transport.js?v=29"></script>
+  <script src="js/data.js?v=32"></script>
+  <script src="js/geo.js?v=32"></script>
+  <script src="js/common.js?v=32"></script>
+  <script src="js/map.js?v=32"></script>
+  <script src="js/pages/transport.js?v=32"></script>
 </body>
 </html>

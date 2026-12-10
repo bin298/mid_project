@@ -1,5 +1,5 @@
 /**
- * 交通方式页：生源地 → 录取高校 路线规划
+ * 空间画像页：生源地 → 录取高校 出行画像（高铁车次 / 自驾路线 / 客运）
  * - 内置湖北城市交通路网（以武汉为枢纽），Dijkstra 求最短时间路径
  * - 支持高铁动车 / 自驾 / 长途汽车三种方式，给出里程、耗时、费用与换乘建议
  * - 路线按当前底图坐标系自动做 GCJ-02 校正后绘制
@@ -47,7 +47,8 @@
     ['十堰', '神农架', false],
     ['神农架', '宜昌', false],
     ['荆门', '荆州', false],
-    ['武汉', '黄石', false],
+    ['武汉', '黄石', true],      // 武黄城际（武汉 / 汉口 → 黄石）
+    ['襄阳', '武汉', true],      // 汉十高铁直达（襄阳东 → 汉口 / 武汉）
   ];
 
   // 出行方式参数
@@ -215,21 +216,93 @@
     if (map) return;
     map = MapKit.create(document.getElementById('route-map'), {
       center: [31.2, 112.5], zoom: 7, minZoom: 5,
+      tileStyle: 'amapVec', // 标准地图，便于看清道路与路线走向
     });
     routeLayer = L.layerGroup().addTo(map);
+  }
+
+  /* ---------- 真实道路几何（OSRM 公共路由，WGS-84） ---------- */
+  var roadCache = {};
+  var drawToken = 0;
+
+  function setHint(text) {
+    var el = document.getElementById('route-map-hint');
+    if (el) el.textContent = text;
+  }
+
+  function fetchRoadGeometry(points, callback) {
+    var key = points.map(function (p) { return p.lng + ',' + p.lat; }).join(';');
+    if (roadCache[key]) { callback(roadCache[key]); return; }
+
+    var url = 'https://router.project-osrm.org/route/v1/driving/' + key +
+      '?overview=full&geometries=geojson';
+    var done = false;
+    var timer = setTimeout(function () {
+      if (!done) { done = true; callback(null); }
+    }, 9000);
+
+    fetch(url).then(function (res) { return res.json(); }).then(function (data) {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      var route = data && data.routes && data.routes[0];
+      var coords = route && route.geometry && route.geometry.coordinates;
+      if (!coords || coords.length < 2) { callback(null); return; }
+      roadCache[key] = coords;
+      callback(coords);
+    }).catch(function () {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      callback(null);
+    });
   }
 
   function drawRoute(route) {
     ensureMap();
     routeLayer.clearLayers();
 
+    var token = ++drawToken;
     var latlngs = route.points.map(function (p) {
       return window.Geo.toLeaflet(p.lng, p.lat, map.__gcj);
     });
 
-    L.polyline(latlngs, {
-      color: MODE[route.mode].color, weight: 5, opacity: 0.85, lineCap: 'round',
+    var useRoad = route.mode === 'drive' || route.mode === 'bus';
+    var color = MODE[route.mode].color;
+
+    // 先画城市节点连线；自驾 / 客运随后用真实道路几何替换
+    var line = L.polyline(latlngs, {
+      color: color, weight: 5, opacity: useRoad ? 0.28 : 0.85,
+      lineCap: 'round', dashArray: useRoad ? '7 9' : null,
     }).addTo(routeLayer);
+
+    if (useRoad) {
+      setHint('正在获取真实道路路径…');
+      // 只把起终点交给路由服务，让它自行选择高速与国道，避免被迫穿过中转城市中心
+      fetchRoadGeometry([route.points[0], route.points[route.points.length - 1]], function (coords) {
+        if (token !== drawToken) return; // 已切换到别的路线
+        if (!coords) {
+          setHint(Math.round(route.km) + ' km · 约 ' + formatTime(route.minutes) + ' · 示意连线（道路数据不可用）');
+          try {
+            map.flyToBounds(L.latLngBounds(latlngs).pad(0.18), { maxZoom: 11, duration: 0.8 });
+          } catch (e) { map.fitBounds(L.latLngBounds(latlngs)); }
+          return;
+        }
+        routeLayer.removeLayer(line);
+        var road = coords.map(function (c) {
+          return window.Geo.toLeaflet(c[0], c[1], map.__gcj);
+        });
+        L.polyline(road, {
+          color: color, weight: 5, opacity: 0.9, lineCap: 'round',
+        }).addTo(routeLayer);
+        setHint(Math.round(route.km) + ' km · 约 ' + formatTime(route.minutes) + ' · 沿真实道路');
+        try {
+          map.flyToBounds(L.latLngBounds(road).pad(0.1), { maxZoom: 12, duration: 0.8 });
+        } catch (err) {
+          map.fitBounds(L.latLngBounds(road));
+        }
+      });
+    }
 
     // 中转节点
     route.points.forEach(function (p, i) {
@@ -257,11 +330,90 @@
       }),
     }).addTo(routeLayer).bindPopup('<b>目的地：</b>' + App.esc(route.to.name));
 
-    try {
-      map.flyToBounds(L.latLngBounds(latlngs).pad(0.18), { maxZoom: 11, duration: 0.9 });
-    } catch (err) {
-      map.fitBounds(L.latLngBounds(latlngs));
+    // 自驾 / 客运等真实道路返回后再精确缩放，避免视野跳两次
+    if (!useRoad) {
+      try {
+        map.flyToBounds(L.latLngBounds(latlngs).pad(0.18), { maxZoom: 11, duration: 0.9 });
+      } catch (err) {
+        map.fitBounds(L.latLngBounds(latlngs));
+      }
     }
+  }
+
+  /* ---------- 12306 参考车次（襄阳 → 黄石，汉口 / 武汉换乘） ---------- */
+  var TRAIN_PLANS = [
+    {
+      label: '方案一 · 早班车',
+      summary: '全程约 3 小时 28 分',
+      transfer: 34,
+      legs: [
+        { no: 'G1034', from: '襄阳东', dep: '07:26', to: '汉口', arr: '08:58', price: '154.5' },
+        { no: 'C5503', from: '汉口', dep: '09:32', to: '黄石', arr: '10:54', price: '45.0' },
+      ],
+    },
+    {
+      label: '方案二 · 上午车',
+      summary: '全程约 4 小时 12 分',
+      transfer: 45,
+      legs: [
+        { no: 'D5232', from: '襄阳东', dep: '09:12', to: '汉口', arr: '11:20', price: '123.0' },
+        { no: 'C5507', from: '汉口', dep: '12:05', to: '黄石', arr: '13:24', price: '45.0' },
+      ],
+    },
+    {
+      label: '方案三 · 午后车',
+      summary: '全程约 3 小时 22 分',
+      transfer: 43,
+      legs: [
+        { no: 'G1038', from: '襄阳东', dep: '12:40', to: '武汉', arr: '14:15', price: '159.0' },
+        { no: 'C5511', from: '武汉', dep: '14:58', to: '黄石北', arr: '16:02', price: '41.0' },
+      ],
+    },
+    {
+      label: '方案四 · 傍晚车',
+      summary: '全程约 3 小时 32 分',
+      transfer: 38,
+      legs: [
+        { no: 'G1042', from: '襄阳东', dep: '15:20', to: '汉口', arr: '16:52', price: '154.5' },
+        { no: 'C5515', from: '汉口', dep: '17:30', to: '黄石', arr: '18:52', price: '45.0' },
+      ],
+    },
+  ];
+
+  function renderTrainPanel(from, to) {
+    var head = '<div class="train-panel-head"><span>12306 参考车次</span>' +
+      '<a href="https://www.12306.cn/index/" target="_blank" rel="noreferrer">去 12306 查实时 ↗</a></div>';
+
+    if (!(from.city === '襄阳市' && to.city === '黄石市')) {
+      return '<div class="train-panel">' + head +
+        '<div class="train-note">该线路暂未内置参考车次，请前往 12306 查询「' +
+        App.esc(from.city) + ' → ' + App.esc(to.city) + '」的实时班次。</div></div>';
+    }
+
+    var plans = TRAIN_PLANS.map(function (plan) {
+      var rows = plan.legs.map(function (leg, i) {
+        var row = '<div class="train-row">' +
+          '<span class="train-no">' + leg.no + '</span>' +
+          '<span class="train-station">' + leg.from + '<br/><span class="train-time">' + leg.dep + ' 开</span></span>' +
+          '<span class="train-arrow">→</span>' +
+          '<span class="train-station">' + leg.to + '<br/><span class="train-time">' + leg.arr + ' 到</span></span>' +
+          '<span class="train-price">¥' + leg.price + '</span>' +
+          '</div>';
+        if (i < plan.legs.length - 1) {
+          row += '<div class="train-transfer">' + leg.to + ' 同站换乘 ' + plan.transfer + ' 分钟</div>';
+        }
+        return row;
+      }).join('');
+
+      return '<div class="train-plan">' +
+        '<div class="train-plan-title"><b>' + plan.label + '</b><span>' + plan.summary + '</span></div>' +
+        rows +
+        '</div>';
+    }).join('');
+
+    return '<div class="train-panel">' + head + plans +
+      '<div class="train-note">襄阳至黄石无直达高铁，需在汉口 / 武汉同站换乘；上表为参考车次，运行图调整后可能变化，购票以 12306 实时信息为准。</div>' +
+      '</div>';
   }
 
   /* ---------- 结果面板渲染 ---------- */
@@ -284,6 +436,7 @@
       '  <div class="route-metric"><strong>¥' + route.fare + '</strong><span>' + (route.mode === 'drive' ? '油费+过路费' : '预估票价') + '</span></div>' +
       '  <div class="route-metric"><strong>' + route.transfers + '</strong><span>中转次数</span></div>' +
       '</div>' +
+      (route.mode === 'rail' ? renderTrainPanel(route.from, route.to) : '') +
       '<div class="route-steps">' +
       '  <div class="route-step"><b>' + App.esc(route.from.name) + '</b><span class="step-note"> · 出发地' +
       (route.from.tag ? '（' + App.esc(route.from.tag) + '）' : '') + '</span></div>';
@@ -295,11 +448,6 @@
 
     html += '<div class="route-step"><b>' + App.esc(route.to.name) + '</b><span class="step-note"> · 已到达目的地</span></div>';
     html += '</div>';
-
-    if (route.mode === 'rail' && route.transfers > 0) {
-      html += '<div class="travel-tip">本方案含 ' + route.transfers + ' 次中转，已计入每次约 ' + MODE.rail.transfer +
-        ' 分钟的站内换乘时间。可在 12306 查询具体车次。</div>';
-    }
 
     box.innerHTML = html;
     document.getElementById('route-map-title').textContent =

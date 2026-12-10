@@ -48,9 +48,8 @@
 
   var NAV_ITEMS = [
     { href: 'map.html', label: '地图总览' },
-    { href: 'spatial-profile.html', label: '交通方式' },
+    { href: 'spatial-profile.html', label: '空间画像' },
     { href: 'discipline.html', label: '学科联通' },
-    { href: 'knowledge-graph.html', label: '知识图谱' },
     { href: 'recommendation.html', label: '志愿辅助' },
     { href: 'course-share.html', label: '课程共享' },
     { href: 'spatial-analysis.html', label: '均衡性分析' },
@@ -195,7 +194,7 @@
           return schoolLink(uni) + '（' + d.grade + '，' + d.category + '）';
         });
         return '「' + App.esc(question) + '」方向，省内推荐：<br/>' + lines.join('<br/>') +
-          '<br/><small>可在<a href="knowledge-graph.html">知识图谱</a>查看完整关联网络</small>';
+          '<br/><small>可在<a href="discipline.html">学科联通</a>查看完整学科分布</small>';
       }
 
       if (q.indexOf('就业') >= 0) {
@@ -209,7 +208,7 @@
           '。成员间课程互选、学分互认，详见<a href="course-share.html">课程共享</a>。';
       }
       if (q.indexOf('交通') >= 0 || q.indexOf('路线') >= 0 || q.indexOf('怎么去') >= 0 || q.indexOf('到达') >= 0) {
-        return '「<a href="spatial-profile.html">交通方式</a>」页面输入出发地与录取高校，可自动规划高铁 / 自驾 / 长途汽车路线，并给出里程、耗时、票价与换乘建议。';
+        return '「<a href="spatial-profile.html">空间画像</a>」页面输入出发地与录取高校，可自动规划高铁 / 自驾 / 长途汽车路线，并给出里程、耗时、票价与换乘建议。';
       }
       if (q.indexOf('热力') >= 0 || q.indexOf('密度') >= 0 || q.indexOf('均衡') >= 0) {
         return '高校分布热力图在「<a href="map.html">地图总览</a>」开启；空间均衡指标（基尼系数等）见「<a href="spatial-analysis.html">均衡性分析</a>」。';
