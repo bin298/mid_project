@@ -2,7 +2,7 @@
  * 首页：地图总览（聚合标注 / 热力图 / 等时圈 / 3D 场景）
  */
 (function () {
-  App.renderHeader('index.html');
+  App.renderHeader('map.html');
 
   var DB = App.DB;
   var state = {

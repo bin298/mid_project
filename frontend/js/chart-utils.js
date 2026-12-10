@@ -2,10 +2,10 @@
  * ECharts 封装（window.Charts）：统一配色、tooltip、自适应
  */
 (function () {
-  var PALETTE = ['#0071e3', '#34c759', '#ff9500', '#af52de', '#5ac8fa', '#ff3b30'];
+  var PALETTE = ['#c0622c', '#d9924a', '#8a8a4a', '#b23b2e', '#e0b06a', '#7d6a55'];
 
   var TOOLTIP = {
-    backgroundColor: 'rgba(29,29,31,.9)',
+    backgroundColor: 'rgba(53,42,32,.92)',
     borderWidth: 0,
     padding: [8, 12],
     textStyle: { color: '#fff', fontSize: 12 },
@@ -32,17 +32,17 @@
     return {
       type: 'category',
       data: data,
-      axisLine: { lineStyle: { color: '#e8e8ed' } },
+      axisLine: { lineStyle: { color: '#ece0d0' } },
       axisTick: { show: false },
-      axisLabel: { color: '#86868b', fontSize: 11, interval: 0, hideOverlap: true },
+      axisLabel: { color: '#8f7f6d', fontSize: 11, interval: 0, hideOverlap: true },
     };
   }
 
   function valueAxis() {
     return {
       type: 'value',
-      splitLine: { lineStyle: { color: '#f0f0f2' } },
-      axisLabel: { color: '#86868b', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#f2e9dc' } },
+      axisLabel: { color: '#8f7f6d', fontSize: 11 },
       axisLine: { show: false },
       axisTick: { show: false },
     };
@@ -61,7 +61,7 @@
       legend: multi
         ? {
             top: 0, right: 0, icon: 'roundRect', itemWidth: 9, itemHeight: 9, itemGap: 12,
-            textStyle: { color: '#424245', fontSize: 11 },
+            textStyle: { color: '#5d5042', fontSize: 11 },
           }
         : { show: false },
       xAxis: opts.horizontal
@@ -111,7 +111,7 @@
       legend: showLegend
         ? {
             bottom: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 14,
-            textStyle: { color: '#424245', fontSize: 11 },
+            textStyle: { color: '#5d5042', fontSize: 11 },
           }
         : { show: false },
       radar: {
@@ -190,7 +190,7 @@
           ? [
               {
                 data: categoryNames, bottom: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 14,
-                textStyle: { color: '#424245', fontSize: 11 },
+                textStyle: { color: '#5d5042', fontSize: 11 },
               },
             ]
           : [{ show: false }],
@@ -258,16 +258,16 @@
       legend: multi
         ? {
             top: 0, right: 0, icon: 'roundRect', itemWidth: 9, itemHeight: 9, itemGap: 12,
-            textStyle: { color: '#424245', fontSize: 11 },
+            textStyle: { color: '#5d5042', fontSize: 11 },
           }
         : { show: false },
       xAxis: {
         type: 'category',
         boundaryGap: false,
         data: opts.categories,
-        axisLine: { lineStyle: { color: '#e8e8ed' } },
+        axisLine: { lineStyle: { color: '#ece0d0' } },
         axisTick: { show: false },
-        axisLabel: { color: '#86868b', fontSize: 11 },
+        axisLabel: { color: '#8f7f6d', fontSize: 11 },
       },
       yAxis: valueAxis(),
       series: opts.series.map(function (item, index) {
@@ -305,7 +305,7 @@
         : {
             orient: opts.orient || 'vertical', right: opts.legendRight || 10,
             top: 'middle', icon: 'circle', itemWidth: 8, itemHeight: 8, itemGap: 8,
-            textStyle: { color: '#424245', fontSize: 11 },
+            textStyle: { color: '#5d5042', fontSize: 11 },
           },
       series: [
         {

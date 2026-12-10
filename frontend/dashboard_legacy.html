@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数字驾驶舱 · 荆楚学苑</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="css/main.css?v=24" />
+  <style>
+    /* ---- 校园实景区块（融合版） ---- */
+    .campus-view {
+      position: relative;
+      height: 480px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e8eef7;
+    }
+    .campus-map { width: 100%; height: 100%; }
+
+    /* 左上角「更改校园实景」面板 */
+    .campus-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 1200;
+      width: 252px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--c-border);
+      border-radius: 14px;
+      box-shadow: 0 10px 32px rgba(15, 23, 42, 0.18);
+      overflow: hidden;
+    }
+    .campus-panel .campus-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--c-border);
+      background: #f8fafd;
+    }
+    .campus-panel .campus-head strong { font-size: 13px; }
+    .campus-fold {
+      border: none;
+      background: #eef2f9;
+      color: var(--c-text-2);
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .campus-panel .panel-body { padding: 10px 10px 12px; }
+    .campus-panel.is-folded .panel-body { display: none; }
+
+    .campus-filter {
+      width: 100%;
+      border: 1px solid var(--c-border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 9px;
+    }
+    .campus-filter:focus {
+      border-color: #9db9f7;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.08);
+    }
+    .campus-list {
+      max-height: 330px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .campus-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: #f8fafd;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: all 0.14s ease;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .campus-item:hover { border-color: #dbe6fb; background: #f3f7ff; }
+    .campus-item.is-active { border-color: #b9cdf8; background: var(--c-primary-soft); }
+    .campus-item .ci-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex: 0 0 auto;
+    }
+    .campus-item.is-active .ci-dot { background: var(--c-primary); }
+    .campus-item .ci-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+      color: var(--c-text);
+    }
+    .campus-item .ci-tag { flex: 0 0 auto; }
+
+    /* 右下角信息卡 */
+    .campus-info {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 1100;
+      width: 224px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--c-border);
+      border-radius: 12px;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.16);
+      padding: 12px 14px;
+    }
+    .campus-info h4 { font-size: 13.5px; color: var(--c-text); }
+    .campus-info .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--c-muted);
+      padding: 4px 0 0;
+    }
+    .campus-info .info-row b { color: var(--c-text-2); font-variant-numeric: tabular-nums; }
+    .campus-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.6);
+      color: #fff;
+      font-size: 11px;
+      backdrop-filter: blur(6px);
+    }
+    .is-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header id="app-header"></header>
+
+    <main class="app-main">
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">数字驾驶舱</h1>
+            <p class="page-sub">融合招生、就业、学科评估、科研合作、地理环境等多源数据的高校总览仪表盘</p>
+          </div>
+          <span class="tag is-province">演示数据 · 每 60 秒可刷新</span>
+        </div>
+
+        <div class="dash-top" id="dash-top"></div>
+
+        <div class="dash-grid">
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">办学层次构成</span></div>
+            <div class="panel-body"><div id="level-pie" style="height: 250px"></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">学科类型分布</span></div>
+            <div class="panel-body"><div id="type-bar" style="height: 250px"></div></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><span class="panel-title">城市高校数量</span></div>
+            <div class="panel-body"><div id="city-bar" style="height: 250px"></div></div>
+          </section>
+        </div>
+
+        <div class="dash-grid2">
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">录取分数 Top 10</span>
+              <span class="muted" style="font-size: 11.5px">2024 物理类参考线</span>
+            </div>
+            <div class="panel-body"><div id="score-bar" style="height: 300px"></div></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <span class="panel-title">高校舆情热度</span>
+              <span class="muted" style="font-size: 11.5px">新闻量演示值（NLP 正式版接入后替换）</span>
+            </div>
+            <div class="panel-body" id="news-panel"></div>
+          </section>
+        </div>
+
+        <section class="panel" id="campus" style="margin-top: 16px">
+          <div class="panel-head">
+            <span class="panel-title">校园实景</span>
+            <span class="muted" style="font-size: 11.5px">左上角面板切换学校 · 湖北师范大学叠加校园矢量图层</span>
+          </div>
+          <div class="panel-body" style="padding: 12px">
+            <div class="campus-view">
+              <div class="campus-map" id="campus-map"></div>
+              <div class="campus-hint is-hidden" id="campus-hint"></div>
+              <aside class="campus-info is-hidden" id="campus-info"></aside>
+
+              <aside class="campus-panel" id="campus-panel">
+                <div class="campus-head">
+                  <strong>更改校园实景</strong>
+                  <button type="button" class="campus-fold" id="campus-fold" aria-label="折叠">−</button>
+                </div>
+                <div class="panel-body">
+                  <input id="campus-filter" class="campus-filter" type="search" placeholder="搜索学校名称…" autocomplete="off" />
+                  <div class="campus-list" id="campus-list"></div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <p class="note" style="margin-top: 14px">
+          驾驶舱数据全部来自内置演示数据集（js/data.js）；对接后端后，各图表按数据源自动更新。
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="vendor/echarts.min.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/data.js?v=24"></script>
+  <script src="js/geo.js?v=24"></script>
+  <script src="js/common.js?v=24"></script>
+  <script src="js/map.js?v=24"></script>
+  <script src="js/chart-utils.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/campus.js?v=24"></script>
+</body>
+</html>

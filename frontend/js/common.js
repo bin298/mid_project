@@ -47,8 +47,8 @@
   }
 
   var NAV_ITEMS = [
-    { href: 'index.html', label: '地图总览' },
-    { href: 'spatial-profile.html', label: '空间画像' },
+    { href: 'map.html', label: '地图总览' },
+    { href: 'spatial-profile.html', label: '交通方式' },
     { href: 'discipline.html', label: '学科联通' },
     { href: 'knowledge-graph.html', label: '知识图谱' },
     { href: 'recommendation.html', label: '志愿辅助' },
@@ -74,8 +74,8 @@
       '    </svg>' +
       '  </span>' +
       '  <span class="brand-text">' +
-      '    <strong>湖北省高校地理信息服务平台</strong>' +
-      '    <small>Hubei Campus Geo-Intelligence</small>' +
+      '    <strong>荆楚学苑</strong>' +
+      '    <small>Jingchu Campus Atlas</small>' +
       '  </span>' +
       '</a>' +
       '<nav class="nav">' + items + '</nav>' +
@@ -208,11 +208,11 @@
           alliance.members.map(function (id) { return App.esc(store.byId(id).name); }).join('、') +
           '。成员间课程互选、学分互认，详见<a href="course-share.html">课程共享</a>。';
       }
-      if (q.indexOf('地图') >= 0 || q.indexOf('辐射') >= 0 || q.indexOf('voronoi') >= 0) {
-        return '「<a href="spatial-profile.html">空间画像</a>」页面提供 Voronoi 招生辐射范围、校园生活圈与高中可达性分析。';
+      if (q.indexOf('交通') >= 0 || q.indexOf('路线') >= 0 || q.indexOf('怎么去') >= 0 || q.indexOf('到达') >= 0) {
+        return '「<a href="spatial-profile.html">交通方式</a>」页面输入出发地与录取高校，可自动规划高铁 / 自驾 / 长途汽车路线，并给出里程、耗时、票价与换乘建议。';
       }
       if (q.indexOf('热力') >= 0 || q.indexOf('密度') >= 0 || q.indexOf('均衡') >= 0) {
-        return '高校分布热力图在「<a href="index.html">地图总览</a>」开启；空间均衡指标（基尼系数等）见「<a href="spatial-analysis.html">均衡性分析</a>」。';
+        return '高校分布热力图在「<a href="map.html">地图总览</a>」开启；空间均衡指标（基尼系数等）见「<a href="spatial-analysis.html">均衡性分析</a>」。';
       }
       if (q.indexOf('课程') >= 0 || q.indexOf('旁听') >= 0 || q.indexOf('选课') >= 0) {
         return '「<a href="course-share.html">课程共享</a>」支持跨校选课推荐，并按你的所在城市计算线下旁听距离。';

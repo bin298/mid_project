@@ -243,11 +243,11 @@
           maxZoom: 12,
           minOpacity: 0.22,
           gradient: {
-            0.2: '#4f46e5',
-            0.45: '#1d4ed8',
-            0.65: '#0d9488',
-            0.82: '#f59e0b',
-            1.0: '#dc2626',
+            0.2: '#e0b06a',
+            0.45: '#d9924a',
+            0.65: '#c0622c',
+            0.82: '#a94b22',
+            1.0: '#8c2f1e',
           },
         }).addTo(map);
       },
@@ -258,7 +258,7 @@
   /** 等时圈图层（按平均车速估算） */
   function isochrone(map, opts) {
     opts = opts || {};
-    var COLORS = ['#f59e0b', '#0d9488', '#1d4ed8'];
+    var COLORS = ['#d9924a', '#a94b22', '#c0622c'];
     var layers = [];
 
     function clear() {
@@ -295,7 +295,7 @@
             radius: 6,
             color: '#ffffff',
             weight: 2.5,
-            fillColor: '#1d4ed8',
+            fillColor: '#c0622c',
             fillOpacity: 1,
             interactive: false,
           }).addTo(map),

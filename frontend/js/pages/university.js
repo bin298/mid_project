@@ -6,7 +6,7 @@
 
   document.getElementById('back-btn').addEventListener('click', function () {
     if (document.referrer && document.referrer.indexOf(location.origin) === 0) history.back();
-    else location.href = 'index.html';
+    else location.href = 'map.html';
   });
 
   var DB = App.DB;
@@ -17,12 +17,12 @@
   if (!uni) {
     root.innerHTML =
       '<div class="panel"><div class="panel-body">' +
-      '<p class="note">未找到该高校档案，可回到<a href="index.html">地图总览</a>重新选择。</p>' +
+      '<p class="note">未找到该高校档案，可回到<a href="map.html">地图总览</a>重新选择。</p>' +
       '</div></div>';
     return;
   }
 
-  document.title = uni.name + ' · 湖北省高校地理信息服务平台';
+  document.title = uni.name + ' · 荆楚学苑';
   var subjects = App.store.disciplines(uni.id);
   var scoreRows = App.store.scores(uni.id);
   var nearby = DB.universities

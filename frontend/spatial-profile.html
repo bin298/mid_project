@@ -3,11 +3,145 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>空间画像 · 湖北省高校地理信息服务平台</title>
+  <title>交通方式 · 荆楚学苑</title>
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css" />
-  <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.Default.css" />
-  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/main.css?v=24" />
+  <style>
+    .travel-layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .travel-field { margin-bottom: 14px; }
+    .travel-field label {
+      display: block;
+      font-size: 12px;
+      color: var(--c-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .travel-input {
+      width: 100%;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      background: var(--c-panel);
+      transition: all 0.16s ease;
+    }
+    .travel-input:focus {
+      border-color: var(--c-primary);
+      box-shadow: 0 0 0 3px rgba(192, 98, 44, 0.12);
+    }
+    .travel-swap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: -6px 0 12px;
+    }
+    .travel-swap button {
+      border: 1px solid var(--c-border);
+      background: var(--c-panel);
+      border-radius: 999px;
+      width: 32px;
+      height: 32px;
+      color: var(--c-primary);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+    }
+    .mode-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .mode-chip {
+      flex: 1;
+      min-width: 72px;
+      padding: 8px 6px;
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius-sm);
+      background: var(--c-panel);
+      font-size: 12.5px;
+      font-family: inherit;
+      cursor: pointer;
+      color: var(--c-text-2);
+      transition: all 0.16s ease;
+    }
+    .mode-chip.is-active {
+      border-color: var(--c-primary);
+      background: var(--c-primary-soft);
+      color: var(--c-primary);
+      font-weight: 600;
+    }
+    .route-result { margin-top: 16px; }
+    .route-summary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .route-metric {
+      background: var(--c-bg);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      text-align: center;
+    }
+    .route-metric strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--c-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .route-metric span { font-size: 11px; color: var(--c-muted); }
+    .route-steps { position: relative; padding-left: 22px; }
+    .route-step {
+      position: relative;
+      padding: 0 0 18px 0;
+      font-size: 12.5px;
+    }
+    .route-step::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--c-panel);
+      border: 2px solid var(--c-primary);
+      z-index: 1;
+    }
+    .route-step:first-child::before { background: var(--c-primary); }
+    .route-step:last-child::before { background: var(--c-primary); }
+    .route-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 14px;
+      bottom: 2px;
+      width: 2px;
+      background: var(--c-primary-soft);
+    }
+    .route-step b { color: var(--c-text); }
+    .route-step .step-note { color: var(--c-muted); font-size: 11.5px; }
+    .travel-tip {
+      font-size: 11.5px;
+      color: var(--c-muted);
+      line-height: 1.7;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--c-primary-soft);
+      border-radius: var(--radius-sm);
+    }
+    .travel-map-box {
+      height: 560px;
+      border-radius: 0 0 var(--radius) var(--radius);
+      overflow: hidden;
+    }
+    @media (max-width: 1080px) {
+      .travel-layout { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
@@ -17,67 +151,67 @@
       <div class="page">
         <div class="page-head">
           <div>
-            <h1 class="page-title">高校空间画像</h1>
-            <p class="page-sub">校园生活圈 POI 画像 · Voronoi 招生辐射范围 · 高中—高校可达性分析</p>
-          </div>
-          <div class="segmented" id="map-mode">
-            <button type="button" data-mode="voronoi" class="is-active">辐射范围</button>
-            <button type="button" data-mode="access">可达路径</button>
+            <h1 class="page-title">生源地到高校 · 交通方式规划</h1>
+            <p class="page-sub">输入你的生源地与录取高校，自动规划推荐交通路线（含高铁 / 自驾 / 长途汽车方案与换乘建议）</p>
           </div>
         </div>
 
-        <div class="stat-grid" id="stat-grid"></div>
-
-        <div class="profile-layout">
+        <div class="travel-layout">
           <div class="share-col">
             <section class="panel">
-              <div class="panel-head"><span class="panel-title">校园生活圈画像</span></div>
+              <div class="panel-head"><span class="panel-title">路线规划</span></div>
               <div class="panel-body">
-                <select id="profile-select" class="select"></select>
-                <div style="margin-top: 14px" id="poi-panel"></div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-head"><span class="panel-title">高中可达性排行</span></div>
-              <div class="panel-body">
-                <div class="field" style="margin-bottom: 12px">
-                  <label for="school-select">出发高中</label>
-                  <select id="school-select" class="select"></select>
+                <div class="travel-field">
+                  <label for="from-input">出发地（生源地 / 城市 / 高中）</label>
+                  <input id="from-input" class="travel-input" list="city-options" placeholder="如：十堰市 / 十堰一中" value="十堰市" autocomplete="off" />
                 </div>
-                <div id="access-list"></div>
-                <p class="note" style="margin-top: 10px">
-                  时间成本 = 高速里程 ÷ 80km/h + 25 分钟市内接驳（演示估算，正式版可接入路径规划 API）
-                </p>
+                <div class="travel-swap">
+                  <button type="button" id="swap-btn" title="交换出发地与目的地">⇅</button>
+                </div>
+                <div class="travel-field">
+                  <label for="to-input">目的地（录取高校）</label>
+                  <input id="to-input" class="travel-input" list="uni-options" placeholder="如：武汉大学 / 湖北师范大学" value="武汉大学" autocomplete="off" />
+                </div>
+                <datalist id="city-options"></datalist>
+                <datalist id="uni-options"></datalist>
+
+                <div class="travel-field">
+                  <label>出行方式</label>
+                  <div class="mode-chips" id="mode-chips">
+                    <button type="button" class="mode-chip is-active" data-mode="rail">🚄 高铁动车</button>
+                    <button type="button" class="mode-chip" data-mode="drive">🚗 自驾</button>
+                    <button type="button" class="mode-chip" data-mode="bus">🚌 长途汽车</button>
+                  </div>
+                </div>
+
+                <button type="button" class="btn is-primary" id="plan-btn" style="width:100%">规划交通路线 →</button>
+
+                <div class="route-result" id="route-result"></div>
+
+                <div class="travel-tip">
+                  提示：数据为内置演示路网（以武汉为枢纽的湖北城市连线），里程按城市间距离估算，耗时与费用为参考值。出发地还支持输入省内示范高中名称。
+                </div>
               </div>
             </section>
           </div>
 
           <section class="panel">
             <div class="panel-head">
-              <span class="panel-title" id="map-title">招生辐射范围（Voronoi）</span>
-              <span class="muted" style="font-size: 11.5px" id="map-hint">每所高校的主导辐射范围</span>
+              <span class="panel-title" id="route-map-title">路线地图</span>
+              <span class="muted" style="font-size:11.5px" id="route-map-hint">规划后显示路线与换乘节点</span>
             </div>
-            <div class="map-box map-tall"><div id="map" style="flex: 1"></div></div>
-            <div class="voronoi-legend" id="voronoi-legend"></div>
+            <div class="travel-map-box" id="route-map"></div>
           </section>
         </div>
-
-        <p class="note" style="margin-top: 14px">
-          注：POI 为演示数据，正式版可接入高德/百度 POI API；Voronoi 采用半平面裁剪法对「高校点集」做泰森多边形划分，色块内任意位置到对应高校的距离最近。
-        </p>
       </div>
     </main>
   </div>
 
   <script src="vendor/leaflet/leaflet.js"></script>
-  <script src="vendor/markercluster/leaflet.markercluster.js"></script>
-  <script src="vendor/echarts.min.js"></script>
-  <script src="js/data.js?v=17"></script>
-  <script src="js/geo.js?v=17"></script>
-  <script src="js/common.js?v=17"></script>
-  <script src="js/map.js?v=17"></script>
-  <script src="js/chart-utils.js"></script>
-  <script src="js/pages/spatial-profile.js"></script>
+  <script src="js/data.js?v=24"></script>
+  <script src="js/geo.js?v=24"></script>
+  <script src="js/common.js?v=24"></script>
+  <script src="js/map.js?v=24"></script>
+  <script src="js/pages/transport.js?v=24"></script>
 </body>
 </html>
