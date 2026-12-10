@@ -264,6 +264,9 @@
       '  </div>' +
       '  <div class="card-foot">' +
       '    <a class="btn is-primary is-sm" href="university.html?id=' + encodeURIComponent(uni.id) + '">进入高校详情</a>' +
+      (uni.website
+        ? '    <a class="btn is-sm" href="' + App.esc(uni.website) + '" target="_blank" rel="noreferrer">学校官网 ↗</a>'
+        : '') +
       '  </div>' +
       '</div>';
   }

@@ -46,7 +46,9 @@
     '    <p class="hero-intro">' + App.esc(uni.intro) + '</p>' +
     '  </div>' +
     '  <div class="hero-side">' +
-    '    <a class="btn is-primary" href="' + App.esc(uni.website) + '" target="_blank" rel="noreferrer">访问学校官网 ↗</a>' +
+    (uni.website
+      ? '    <a class="btn is-primary" href="' + App.esc(uni.website) + '" target="_blank" rel="noreferrer">访问学校官网 ↗</a>'
+      : '') +
     (uni.id === 'hbnu'
       ? '    <a class="btn" href="dashboard.html#campus">进入校园实景（驾驶舱） ↗</a>'
       : '') +
@@ -102,7 +104,7 @@
     '          <div><dt>主管部门</dt><dd>' + uni.affiliation + '</dd></div>' +
     '          <div><dt>建校年份</dt><dd>' + uni.founded + ' 年</dd></div>' +
     '          <div><dt>通信地址</dt><dd>' + App.esc(uni.address) + '</dd></div>' +
-    '          <div><dt>招生电话</dt><dd>' + App.esc(uni.phone) + '</dd></div>' +
+    '          <div><dt>招生电话</dt><dd>' + (uni.phone ? App.esc(uni.phone) : '详见学校官网') + '</dd></div>' +
     '        </dl>' +
     '      </div>' +
     '    </section>' +

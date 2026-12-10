@@ -187,33 +187,53 @@
       });
     }
 
-    return {
-      update: function (points, activeId) {
-        group.clearLayers();
-        markers = {};
-        (points || []).forEach(function (point) {
-          if (!isFinite(point.lng) || !isFinite(point.lat)) return;
-          var latlng = toLatLng(point, map.__gcj);
-          var style = styleOf(point.level, point);
-          var marker = L.marker(latlng, {
-            icon: createIcon(point),
-            title: point.name,
-            riseOnHover: true,
-            zIndexOffset: (point.level || '').indexOf('985') >= 0 ? 400 : 200,
-          });
-          marker.bindTooltip(point.name || point.title || '', {
-            direction: 'top',
-            offset: [0, -style.size / 2 - 4],
-            className: 'uni-tooltip',
-          });
-          marker.on('click', function () {
-            if (opts.onSelect) opts.onSelect(point);
-          });
-          markers[String(point.id)] = marker;
-          group.addLayer(marker);
+    var currentPoints = [];
+    var currentActive = null;
+    var LABEL_ZOOM = 12;
+    var labelOn = map.getZoom() >= LABEL_ZOOM;
+
+    function update(points, activeId) {
+      currentPoints = points || [];
+      currentActive = activeId;
+      labelOn = map.getZoom() >= LABEL_ZOOM;
+      group.clearLayers();
+      markers = {};
+      currentPoints.forEach(function (point) {
+        if (!isFinite(point.lng) || !isFinite(point.lat)) return;
+        var latlng = toLatLng(point, map.__gcj);
+        var style = styleOf(point.level, point);
+        var marker = L.marker(latlng, {
+          icon: createIcon(point),
+          title: point.name,
+          riseOnHover: true,
+          zIndexOffset: (point.level || '').indexOf('985') >= 0 ? 400 : 200,
         });
-        highlight(activeId);
-      },
+        marker.bindTooltip(point.name || point.title || '', {
+          permanent: labelOn,
+          interactive: false,
+          direction: labelOn ? 'right' : 'top',
+          offset: labelOn ? [style.size / 2 + 3, 0] : [0, -style.size / 2 - 4],
+          className: 'uni-tooltip' + (labelOn ? ' is-label' : ''),
+        });
+        marker.on('click', function () {
+          if (opts.onSelect) opts.onSelect(point);
+        });
+        markers[String(point.id)] = marker;
+        group.addLayer(marker);
+      });
+      highlight(activeId);
+    }
+
+    // 缩放到一定级别后常驻显示校名，缩小则恢复悬浮提示
+    map.on('zoomend', function () {
+      var next = map.getZoom() >= LABEL_ZOOM;
+      if (next === labelOn) return;
+      labelOn = next;
+      if (currentPoints.length) update(currentPoints, currentActive);
+    });
+
+    return {
+      update: update,
       highlight: highlight,
     };
   }
