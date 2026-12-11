@@ -206,6 +206,24 @@
     ['hzau', '畜牧学', '0905', '农学', 'A+'],
     ['hzau', '兽医学', '0906', '农学', 'A+'],
     ['hbnu', '教育学', '0401', '教育学', 'A-'],
+    ['whu', '法学', '0301', '法学', 'A'],
+    ['whu', '理论经济学', '0201', '经济学', 'A'],
+    ['whu', '水利工程', '0815', '工学', 'A'],
+    ['whu', '口腔医学', '1003', '医学', 'A'],
+    ['whu', '生物学', '0710', '理学', 'A'],
+    ['hust', '电气工程', '0808', '工学', 'A'],
+    ['hust', '计算机科学与技术', '0812', '工学', 'A'],
+    ['hust', '临床医学', '1002', '医学', 'A'],
+    ['whut', '交通运输工程', '0823', '工学', 'A-'],
+    ['whut', '机械工程', '0802', '工学', 'A-'],
+    ['ccnu', '马克思主义理论', '0305', '法学', 'A'],
+    ['ccnu', '教育学', '0401', '教育学', 'A'],
+    ['ccnu', '政治学', '0302', '法学', 'A'],
+    ['ccnu', '中国史', '0602', '历史学', 'A'],
+    ['zuel', '应用经济学', '0202', '经济学', 'A-'],
+    ['zuel', '法学', '0301', '法学', 'A-'],
+    ['hzau', '作物学', '0901', '农学', 'A'],
+    ['cug', '环境科学与工程', '0830', '工学', 'A-'],
   ];
 
   var disciplines = disciplineSeed.map(function (row, index) {
@@ -215,6 +233,95 @@
       city: uni ? uni.city : '', discipline: row[1], code: row[2],
       category: row[3], grade: row[4], round: '第四轮',
     };
+  });
+
+  /* ---------- 本科专业 → 开设院校与专业等级（演示数据） ---------- */
+  var majorSeed = [
+    ['地理信息科学', '理学', [
+      ['whu', 'A+'], ['cug', 'A+'], ['ccnu', 'A-'], ['whut', 'B+'],
+      ['hubu', 'B+'], ['yangtzeu', 'B'], ['hbnu', 'B-'], ['hbkt', 'C+'], ['hgnu', 'C'],
+    ]],
+    ['测绘工程', '工学', [
+      ['whu', 'A+'], ['cug', 'A+'], ['whut', 'A-'], ['hubu', 'B+'],
+      ['hbut', 'B'], ['hblg', 'B-'], ['hbnu', 'C+'],
+    ]],
+    ['计算机科学与技术', '工学', [
+      ['hust', 'A'], ['whu', 'A-'], ['whut', 'B+'], ['ccnu', 'B+'],
+      ['zuel', 'B'], ['hubu', 'B'], ['wust', 'B-'], ['hbut', 'B-'],
+      ['wit', 'B-'], ['scuec', 'C+'], ['yangtzeu', 'C+'], ['hbnu', 'C+'], ['jhun', 'C'],
+    ]],
+    ['软件工程', '工学', [
+      ['hust', 'A'], ['whu', 'B+'], ['whut', 'B+'], ['hubu', 'B'],
+      ['wit', 'B-'], ['hbut', 'C+'], ['wust', 'C+'], ['hbnu', 'C'],
+    ]],
+    ['临床医学', '医学', [
+      ['hust', 'A'], ['whu', 'A-'], ['whut', 'B'], ['hbmu', 'B-'],
+      ['hbucm', 'C+'], ['ctgu', 'C+'], ['hbmzu', 'C'], ['jhun', 'C-'],
+    ]],
+    ['法学', '法学', [
+      ['whu', 'A'], ['zuel', 'A-'], ['hust', 'B+'], ['ccnu', 'B+'],
+      ['whut', 'B'], ['scuec', 'B'], ['hubu', 'B-'], ['yangtzeu', 'C+'],
+      ['hbnu', 'C+'], ['hbut', 'C'],
+    ]],
+    ['教育学', '教育学', [
+      ['ccnu', 'A'], ['hbnu', 'A-'], ['hue', 'B+'], ['hgnu', 'B'],
+      ['hbwl', 'B-'], ['hjnu', 'C+'], ['jcut', 'C'],
+    ]],
+    ['汉语言文学', '文学', [
+      ['whu', 'A-'], ['ccnu', 'A-'], ['hubu', 'B+'], ['scuec', 'B'],
+      ['hgnu', 'B-'], ['hbnu', 'B-'], ['hbwl', 'C+'], ['hjnu', 'C'], ['jcut', 'C'],
+    ]],
+    ['机械工程', '工学', [
+      ['hust', 'A+'], ['whut', 'A-'], ['hubu', 'B'], ['wust', 'B'],
+      ['hbut', 'B-'], ['wit', 'B-'], ['ctgu', 'C+'], ['hqau', 'C+'],
+      ['hbwl', 'C'], ['hblg', 'C'],
+    ]],
+    ['电气工程及其自动化', '工学', [
+      ['hust', 'A'], ['whut', 'B+'], ['ctgu', 'B+'], ['hubu', 'B'],
+      ['wust', 'B-'], ['hbut', 'C+'], ['wit', 'C+'], ['hqau', 'C'],
+    ]],
+    ['会计学', '管理学', [
+      ['zuel', 'A-'], ['whu', 'B+'], ['hust', 'B+'], ['whut', 'B'],
+      ['hubu', 'B'], ['hbue', 'B-'], ['wust', 'C+'], ['scuec', 'C+'], ['hbnwl', 'C'],
+    ]],
+    ['土木工程', '工学', [
+      ['whut', 'A-'], ['hust', 'B+'], ['whu', 'B+'], ['hubu', 'B'],
+      ['wust', 'B-'], ['hbut', 'B-'], ['hblg', 'C+'], ['jcut', 'C'], ['hbeu', 'C'],
+    ]],
+    ['材料科学与工程', '工学', [
+      ['whut', 'A+'], ['hust', 'A-'], ['hubu', 'B+'], ['wust', 'B'],
+      ['hbut', 'B'], ['wit', 'B-'], ['hqau', 'C+'], ['hbwl', 'C'],
+    ]],
+    ['食品科学与工程', '工学', [
+      ['hzau', 'A'], ['whpu', 'A-'], ['hubu', 'B'], ['hbut', 'B-'],
+      ['wtu', 'C+'], ['hbkt', 'C'],
+    ]],
+    ['园艺', '农学', [
+      ['hzau', 'A+'], ['yangtzeu', 'B'], ['hbeu', 'B-'], ['hbkt', 'C+'],
+    ]],
+    ['新闻传播学', '文学', [
+      ['whu', 'A'], ['hust', 'A-'], ['ccnu', 'B+'], ['zuel', 'B'],
+      ['hubu', 'B-'], ['scuec', 'C+'], ['whut', 'C+'],
+    ]],
+  ];
+
+  var majors = [];
+  majorSeed.forEach(function (row, mIndex) {
+    row[2].forEach(function (item) {
+      var uni = universities.filter(function (u) { return u.id === item[0]; })[0];
+      if (!uni) return;
+      majors.push({
+        id: majors.length + 1,
+        major: row[0],
+        category: row[1],
+        universityId: uni.id,
+        university: uni.name,
+        city: uni.city,
+        uniLevel: uni.level,
+        grade: item[1],
+        order: mIndex,
+      });
+    });
   });
 
   var cities = [
@@ -237,20 +344,42 @@
     { name: '神农架林区', lng: 110.6757, lat: 31.7446, population: 6.66, area: 3253 },
   ];
 
-  // 分数线：以 2024 为基准分向前小幅波动（演示数据）
-  var scoreYears = [2021, 2022, 2023, 2024];
+  // 分数线：以 2024 为基准分前后小幅波动（演示数据）
+  var scoreYears = [2021, 2022, 2023, 2024, 2025];
   var scores = [];
   universities.forEach(function (uni) {
+    var isVocational = (uni.level || '').indexOf('专科') >= 0;
+    var step = uni.score2024 > 600 ? -2 : 3;   // 逐年变化幅度
+    var wobble = (uni.order % 3) - 1;          // 稳定抖动，避免纯等差数列
+    var historyGap = 10 + (uni.order % 9);     // 历史类比物理类高出的分数
+
     scoreYears.forEach(function (year, index) {
-      var isVocational = (uni.level || '').indexOf('专科') >= 0;
-      var drift = (index - 3) * (uni.score2024 > 600 ? -2 : 3);
+      var drift = (index - 3) * step + (index % 2 ? wobble : 0);
+      var wl = uni.score2024 + drift;
       scores.push({
         universityId: uni.id, university: uni.name, year: year,
         province: '湖北省', subject: '物理类',
         batch: isVocational ? '专科批' : '本科批',
-        minScore: uni.score2024 + drift,
-        minRank: Math.max(800, Math.round((700 - uni.score2024) * 900)),
+        minScore: wl,
+        minRank: Math.max(800, Math.round((700 - wl) * 900)),
       });
+      scores.push({
+        universityId: uni.id, university: uni.name, year: year,
+        province: '湖北省', subject: '历史类',
+        batch: isVocational ? '专科批' : '本科批',
+        minScore: wl + historyGap,
+        minRank: Math.max(600, Math.round((700 - wl - historyGap) * 760)),
+      });
+    });
+  });
+
+  // 逐年分数线汇总到高校对象上，供页面直接消费
+  universities.forEach(function (uni) {
+    var own = scores.filter(function (s) { return s.universityId === uni.id; });
+    uni.scoreHistory = scoreYears.map(function (year) {
+      var wl = own.filter(function (r) { return r.year === year && r.subject === '物理类'; })[0];
+      var ln = own.filter(function (r) { return r.year === year && r.subject === '历史类'; })[0];
+      return { year: year, wl: wl ? wl.minScore : null, ln: ln ? ln.minScore : null };
     });
   });
 
@@ -456,6 +585,7 @@
   window.DB = {
     universities: universities,
     disciplines: disciplines,
+    majors: majors,
     cities: cities,
     scores: scores,
     cooperation: cooperation,

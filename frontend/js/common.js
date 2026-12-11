@@ -93,9 +93,10 @@
     disciplinesOf: function (universityId) {
       return DB.disciplines.filter(function (d) { return d.universityId === universityId; });
     },
-    scoresOf: function (universityId) {
+    scoresOf: function (universityId, subject) {
+      var want = subject || '物理类';
       return DB.scores
-        .filter(function (s) { return s.universityId === universityId; })
+        .filter(function (s) { return s.universityId === universityId && s.subject === want; })
         .sort(function (a, b) { return a.year - b.year; });
     },
     cityOptions: function () {

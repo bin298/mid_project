@@ -7,6 +7,18 @@
   var DB = App.DB;
   var state = { category: '', selectedId: null };
 
+  /* ---------- 学科列表收起 / 展开 ---------- */
+  var listPanel = document.getElementById('list-panel');
+  var listToggle = document.getElementById('list-toggle');
+
+  if (listPanel && listToggle) {
+    listToggle.addEventListener('click', function () {
+      var collapsed = listPanel.classList.toggle('is-collapsed');
+      listToggle.textContent = collapsed ? '展开' : '收起';
+      listToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    });
+  }
+
   /* ---------- 门类切换 ---------- */
 
   var categories = [];
@@ -226,6 +238,62 @@
       '</div>';
   }
 
+  /* ---------- 结果浮层（百度式下拉 + 遮罩） ---------- */
+  var SCORE_YEARS = [2022, 2023, 2024, 2025];
+
+  var overlay = document.getElementById('major-overlay');
+  var dropdown = document.getElementById('major-dropdown');
+  var ddTitle = document.getElementById('major-dd-title');
+  var ddBody = document.getElementById('major-dd-body');
+  var ddClose = document.getElementById('major-dd-close');
+
+  function positionDropdown() {
+    var bar = document.getElementById('major-bar');
+    if (!bar || !dropdown) return;
+    var rect = bar.getBoundingClientRect();
+    var width = Math.min(Math.max(rect.width, 720), window.innerWidth - 24);
+    var left = Math.min(Math.max(12, rect.left), window.innerWidth - width - 12);
+    var top = rect.bottom + 10;
+    dropdown.style.width = width + 'px';
+    dropdown.style.left = left + 'px';
+    dropdown.style.top = top + 'px';
+    dropdown.style.maxHeight = Math.max(240, window.innerHeight - top - 24) + 'px';
+  }
+
+  function openOverlay(title, html) {
+    if (!overlay) return;
+    if (ddTitle) ddTitle.textContent = title;
+    if (ddBody) ddBody.innerHTML = html;
+    overlay.hidden = false;
+    positionDropdown();
+    document.body.classList.add('major-lock');
+    requestAnimationFrame(function () {
+      overlay.classList.add('is-open');
+    });
+  }
+
+  function closeOverlay() {
+    if (!overlay || overlay.hidden) return;
+    overlay.classList.remove('is-open');
+    document.body.classList.remove('major-lock');
+    setTimeout(function () {
+      if (!overlay.classList.contains('is-open')) overlay.hidden = true;
+    }, 180);
+  }
+
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) closeOverlay();
+    });
+    window.addEventListener('resize', function () {
+      if (!overlay.hidden) positionDropdown();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeOverlay();
+    });
+  }
+  if (ddClose) ddClose.addEventListener('click', closeOverlay);
+
   function render() {
     var list = shownDisciplines();
     var unis = linkedUniversities(list);
@@ -233,9 +301,147 @@
     if (selected) state.selectedId = selected.id;
     renderStats(list, unis);
     renderList(list, selected);
-    renderGraph(list, unis, selected);
     renderArchive(selected, list);
+    try {
+      renderGraph(list, unis, selected);
+    } catch (err) {
+      var graphBox = document.getElementById('graph');
+      if (graphBox) graphBox.innerHTML = '<p class="note">图谱渲染失败，可改用上方专业搜索查看院校数据。</p>';
+    }
   }
 
   render();
+
+  /* ---------- 专业搜索 ---------- */
+  var MAJOR_DB = DB.majors || [];
+  var MAJOR_NAMES = MAJOR_DB.reduce(function (acc, m) {
+    if (acc.indexOf(m.major) < 0) acc.push(m.major);
+    return acc;
+  }, []);
+
+  var GRADE_RANK = { 'A+': 0, 'A': 1, 'A-': 2, 'B+': 3, 'B': 4, 'B-': 5, 'C+': 6, 'C': 7, 'C-': 8 };
+  var HOT_MAJORS = ['地理信息科学', '计算机科学与技术', '临床医学', '法学', '会计学', '机械工程'];
+
+  var majorInput = document.getElementById('major-input');
+  var majorBtn = document.getElementById('major-btn');
+  var majorQuick = document.getElementById('major-quick');
+  var majorHint = document.getElementById('major-hint');
+  var searchTimer = null;
+
+  function matchMajors(keyword) {
+    var q = String(keyword || '').trim();
+    if (!q) return [];
+    return MAJOR_DB.filter(function (m) {
+      return m.major.indexOf(q) >= 0 || q.indexOf(m.major) >= 0;
+    });
+  }
+
+  function runMajorSearch() {
+    if (!majorInput) return;
+    var kw = String(majorInput.value || '').trim();
+
+    if (!kw) {
+      if (majorHint) majorHint.textContent = '输入专业名，弹出省内开设院校 · 专业等级 · 近年录取分';
+      closeOverlay();
+      return;
+    }
+
+    var rows = matchMajors(kw);
+
+    if (!rows.length) {
+      if (majorHint) majorHint.textContent = '未收录「' + kw + '」';
+      openOverlay(
+        '未收录「' + kw + '」',
+        '<p class="major-empty">没有找到该专业的开设记录。<br/>当前已收录 ' + MAJOR_NAMES.length +
+          ' 个专业：' + MAJOR_NAMES.join('、') + '。</p>'
+      );
+      return;
+    }
+
+    var sorted = rows.slice().sort(function (a, b) {
+      var ga = GRADE_RANK[a.grade], gb = GRADE_RANK[b.grade];
+      var diff = (ga === undefined ? 9 : ga) - (gb === undefined ? 9 : gb);
+      if (diff) return diff;
+      return String(a.university).localeCompare(String(b.university), 'zh');
+    });
+
+    if (majorHint) {
+      majorHint.textContent = '共 ' + sorted.length + ' 所高校 · 匹配「' + kw + '」';
+    }
+
+    var head =
+      '<div class="ut-head">' +
+      '<span>高校</span>' +
+      '<span>专业 · 等级</span>' +
+      SCORE_YEARS.map(function (y) { return '<span class="ut-year">' + y + '</span>'; }).join('') +
+      '<span class="ut-trend">趋势</span>' +
+      '</div>';
+
+    var body = sorted
+      .map(function (m) {
+        var uni = App.store.byId(m.universityId);
+        var hist = (uni && uni.scoreHistory) || [];
+        var byYear = {};
+        hist.forEach(function (h) { byYear[h.year] = h.wl; });
+        var values = SCORE_YEARS.map(function (y) { return byYear[y]; })
+          .filter(function (v) { return typeof v === 'number'; });
+        var trend = values.length >= 2 ? values[values.length - 1] - values[0] : 0;
+        var trendClass = trend > 0 ? ' is-up' : (trend < 0 ? ' is-down' : '');
+
+        return (
+          '<a class="ut-row" href="university.html?id=' + encodeURIComponent(m.universityId) + '">' +
+          '  <span class="ut-uni"><strong>' + App.esc(m.university) + '</strong><small>' +
+          App.esc(m.city) + ' · ' + App.levelShort(m.uniLevel) + '</small></span>' +
+          '  <span class="ut-disc"><span class="ut-chip"><b style="--g:' + App.gradeColor(m.grade) + '">' +
+          App.esc(m.grade) + '</b>' + App.esc(m.major) + '</span></span>' +
+          SCORE_YEARS
+            .map(function (y) {
+              var v = byYear[y];
+              return '<span class="ut-score">' + (typeof v === 'number' ? v : '—') + '</span>';
+            })
+            .join('') +
+          '  <span class="ut-trend' + trendClass + '">' + (trend > 0 ? '+' + trend : trend) + '</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+
+    openOverlay(
+      '共 ' + sorted.length + ' 所 · ' + sorted[0].major,
+      '<div class="ut-table">' + head + body + '</div>' +
+        '<p class="note" style="margin-top:10px">专业等级为该校该专业的学科实力评级（演示数据）；分数为物理类最低分参考值，点击行进入高校详情。</p>'
+    );
+  }
+
+  if (majorQuick) {
+    majorQuick.innerHTML = HOT_MAJORS
+      .filter(function (n) { return MAJOR_NAMES.indexOf(n) >= 0; })
+      .map(function (n) {
+        return '<button type="button" class="major-tag" data-major="' + n + '">' + n + '</button>';
+      })
+      .join('');
+
+    majorQuick.addEventListener('click', function (event) {
+      var btn = event.target.closest('[data-major]');
+      if (!btn) return;
+      majorInput.value = btn.getAttribute('data-major');
+      runMajorSearch();
+    });
+  }
+
+  if (majorBtn) majorBtn.addEventListener('click', runMajorSearch);
+
+  if (majorInput) {
+    majorInput.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        clearTimeout(searchTimer);
+        runMajorSearch();
+      }
+    });
+    // 边输入边出结果（百度式），带防抖
+    majorInput.addEventListener('input', function () {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(runMajorSearch, 260);
+    });
+  }
 })();

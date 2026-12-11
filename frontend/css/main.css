@@ -1067,6 +1067,303 @@ ul {
 /* ============ 学科联通 / 知识图谱 ============ */
 .grade-badge { margin-left: auto; }
 
+/* 学科列表：头部右侧按钮 + 限高滚动 + 可收起 */
+.panel-head-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.panel-toggle {
+  padding: 2px 9px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-muted);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.7;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.panel-toggle:hover {
+  color: var(--c-primary);
+  border-color: #e5c49f;
+  background: var(--c-primary-soft);
+}
+
+.list-scroll {
+  max-height: 520px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.list-scroll::-webkit-scrollbar { width: 6px; }
+.list-scroll::-webkit-scrollbar-thumb {
+  background: #e3cfb6;
+  border-radius: 3px;
+}
+.list-scroll::-webkit-scrollbar-thumb:hover { background: #d4b896; }
+.list-scroll::-webkit-scrollbar-track { background: transparent; }
+
+#list-panel.is-collapsed { align-self: start; }
+#list-panel.is-collapsed .list-scroll { display: none; }
+#list-panel.is-collapsed .panel-head {
+  border-bottom: none;
+  border-radius: var(--radius);
+}
+
+/* 高校优势学科 + 近年分数线（ut- 前缀，避免与「志愿辅助」的 .score-row 冲突） */
+.ut-table {
+  overflow-x: auto;
+}
+
+/* 高校 | 优势学科 | 2022 | 2023 | 2024 | 2025 | 趋势 */
+.ut-head,
+.ut-row {
+  display: grid;
+  grid-template-columns: minmax(150px, 1.05fr) minmax(200px, 1.7fr) repeat(4, 66px) 58px;
+  gap: 10px;
+  align-items: center;
+  min-width: 740px;
+}
+
+.ut-head {
+  padding: 0 12px 8px;
+  font-size: 11.5px;
+  color: var(--c-muted);
+  border-bottom: 1px solid var(--c-border);
+}
+.ut-head .ut-year {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ut-head .ut-trend { text-align: right; }
+
+.ut-row {
+  padding: 11px 12px;
+  border-bottom: 1px dashed var(--c-border);
+  text-decoration: none;
+  color: inherit;
+  transition: background 0.16s ease;
+}
+.ut-row:last-child { border-bottom: none; }
+.ut-row:hover { background: var(--c-primary-soft); }
+
+.ut-uni strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--c-text);
+}
+.ut-uni small {
+  font-size: 11px;
+  color: var(--c-muted);
+}
+
+.ut-disc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--c-text-2);
+  background: var(--c-bg);
+  border: 1px solid var(--c-border);
+  white-space: nowrap;
+}
+.ut-chip b {
+  font-weight: 700;
+  color: var(--g, var(--c-primary));
+}
+
+.ut-score {
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--c-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ut-trend {
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ut-trend.is-up { color: #b91c1c; }
+.ut-trend.is-down { color: #0d9488; }
+
+@media (max-width: 1080px) {
+  .ut-head,
+  .ut-row { min-width: 720px; }
+}
+
+/* 专业搜索 */
+.major-bar {
+  display: flex;
+  gap: 10px;
+}
+
+.major-input {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: #fffdf9;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--c-text);
+  outline: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.major-input::placeholder { color: #b9a793; }
+.major-input:focus {
+  border-color: #d9a06d;
+  box-shadow: 0 0 0 3px rgba(192, 98, 44, 0.12);
+}
+
+.major-btn {
+  flex: 0 0 auto;
+  padding: 0 22px;
+  border: none;
+  border-radius: 10px;
+  background: var(--c-primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.major-btn:hover { background: var(--c-primary-dark); }
+
+.major-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.major-tag {
+  padding: 3px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-bg);
+  font-family: inherit;
+  font-size: 11.5px;
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.major-tag:hover {
+  border-color: #e5c49f;
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.major-empty {
+  margin-top: 14px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--c-muted);
+}
+
+.ut-grade {
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 百度式搜索浮层：全屏半透明遮罩 + 搜索框下方下拉面板 */
+.major-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(30, 21, 12, 0.42);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.major-overlay[hidden] { display: none; }
+.major-overlay.is-open { opacity: 1; }
+
+.major-dropdown {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  max-height: 68vh;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 26px 64px rgba(58, 36, 14, 0.3);
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.major-overlay.is-open .major-dropdown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.major-dd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-border);
+  background: linear-gradient(180deg, #fdf7ee 0%, #fdfaf4 100%);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-text-2);
+}
+
+.major-dd-close {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.major-dd-close:hover {
+  background: var(--c-primary-soft);
+  color: var(--c-primary);
+}
+
+.major-dd-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 16px 12px;
+}
+.major-dd-body .ut-head { padding: 4px 8px 8px; }
+.major-dd-body .ut-row { padding: 10px 8px; }
+
+body.major-lock { overflow: hidden; }
+
 .archive-head {
   display: flex;
   align-items: flex-start;
