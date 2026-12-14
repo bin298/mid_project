@@ -488,6 +488,101 @@
       font-size: 11.5px;
       color: var(--c-muted);
     }
+    .food-stall-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .food-cat {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--c-primary-soft);
+      color: var(--c-primary-dark);
+      font-size: 10px;
+    }
+    .food-meta { margin-top: 4px; font-size: 10px; color: var(--c-muted); }
+    .food-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 7px;
+      font-size: 10px;
+      color: var(--c-text-2);
+    }
+    .food-locate {
+      border: none;
+      background: transparent;
+      color: var(--c-primary);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0;
+    }
+    .food-locate:hover { text-decoration: underline; }
+
+    /* ---------- 校内路径规划插件 ---------- */
+    .route-actions { display: flex; gap: 8px; margin: 4px 0 10px; }
+    .route-actions .btn { flex: 1; }
+    .route-result {
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #faf5ec;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--c-text-2);
+    }
+    .route-result b { color: var(--c-primary-dark); font-size: 13px; }
+
+    /* ---------- 档口平面图弹窗 ---------- */
+    .floor-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 2000;
+      display: grid;
+      place-items: center;
+      background: rgba(36, 26, 18, 0.52);
+      backdrop-filter: blur(4px);
+    }
+    .floor-dialog {
+      width: min(460px, calc(100% - 40px));
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--c-panel);
+      box-shadow: 0 24px 60px rgba(40, 26, 14, 0.42);
+    }
+    .floor-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--c-border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .floor-head button { border: none; background: transparent; font-size: 20px; color: var(--c-muted); }
+    .floor-body { padding: 16px; }
+    .floor-plan {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px;
+      border: 2px solid #d9c7ae;
+      border-radius: 12px;
+      background: #f7f1e6;
+    }
+    .floor-room {
+      min-height: 62px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      border: 1px dashed #c9b89f;
+      background: #fffdf8;
+      font-size: 11px;
+      color: var(--c-muted);
+      text-align: center;
+    }
+    .floor-room.is-target {
+      border: 2px solid var(--c-primary);
+      background: var(--c-primary-soft);
+      color: var(--c-primary-dark);
+      font-weight: 700;
+    }
+    .floor-note { margin-top: 12px; font-size: 11px; color: var(--c-muted); line-height: 1.7; }
 
     .is-hidden { display: none !important; }
   </style>
@@ -533,6 +628,33 @@
             </div>
             <div class="plugin-body is-tight">
               <div class="layer-list" id="layer-list"></div>
+            </div>
+          </section>
+
+          <!-- 插件：校内路径规划 -->
+          <section class="plugin" id="plugin-route">
+            <div class="plugin-head">
+              <span class="plugin-title"><i class="pt-dot"></i>校内路径规划</span>
+              <button type="button" class="fold-btn" data-fold="plugin-route" aria-label="折叠">−</button>
+            </div>
+            <div class="plugin-body is-tight">
+              <div class="field">
+                <label for="route-from">起点</label>
+                <select id="route-from" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="route-to">终点</label>
+                <select id="route-to" class="select"></select>
+              </div>
+              <div class="field">
+                <label for="route-depart">出发时间</label>
+                <input id="route-depart" class="select" type="time" value="12:00" />
+              </div>
+              <div class="route-actions">
+                <button type="button" class="btn is-primary is-sm" id="route-go">规划路线</button>
+                <button type="button" class="btn is-sm" id="route-clear">清除</button>
+              </div>
+              <div class="route-result" id="route-result">选择起点与终点后开始规划</div>
             </div>
           </section>
 
@@ -624,7 +746,18 @@
         <div class="kpi-dock" id="dash-top"></div>
 
         <!-- ================= 底图操作提示 ================= -->
-        <div class="map-hint" id="map-hint">拖拽平移 · 滚轮缩放 · 悬停看内部图片 · 点击建筑看详情 / 食堂看美食</div>
+        <div class="map-hint" id="map-hint">拖拽平移 · 滚轮缩放 · 悬停看内部图片 · 点击建筑看详情 / 食堂看美食 · 左侧规划校内路线</div>
+
+        <!-- ================= 食堂档口平面图弹窗 ================= -->
+        <div class="floor-modal" id="floor-modal" hidden>
+          <div class="floor-dialog">
+            <div class="floor-head">
+              <span id="floor-title">档口位置</span>
+              <button type="button" id="floor-close" aria-label="关闭">×</button>
+            </div>
+            <div class="floor-body" id="floor-body"></div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -637,6 +770,6 @@
   <script src="js/map.js?v=40"></script>
   <script src="js/chart-utils.js?v=40"></script>
   <script src="js/pages/dashboard.js?v=40"></script>
-  <script src="js/pages/campus.js?v=44"></script>
+  <script src="js/pages/campus.js?v=46"></script>
 </body>
 </html>

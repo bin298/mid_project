@@ -1,0 +1,34 @@
+{
+  "updated": "2026-12-14",
+  "note": "示例数据，后续可替换为实地搜集结果",
+  "halls": {
+    "若水轩": {
+      "stalls": [
+        { "name": "大众套餐", "category": "正餐", "location": "一楼东侧", "price": "8-15 元", "hours": "10:30-13:30", "heat": 92, "dishes": ["红烧肉", "番茄炒蛋", "清炒时蔬"] },
+        { "name": "风味面馆", "category": "面食", "location": "一楼西侧", "price": "10-18 元", "hours": "10:00-20:00", "heat": 88, "dishes": ["牛肉面", "炸酱面", "酸辣粉"] },
+        { "name": "轻食窗口", "category": "轻食", "location": "二楼中厅", "price": "12-20 元", "hours": "11:00-19:30", "heat": 71, "dishes": ["鸡胸沙拉", "杂粮粥", "蒸饺"] }
+      ]
+    },
+    "琼林苑": {
+      "stalls": [
+        { "name": "米饭套餐", "category": "正餐", "location": "一楼东侧", "price": "8-16 元", "hours": "10:30-13:30", "heat": 90, "dishes": ["宫保鸡丁", "鱼香肉丝", "干煸豆角"] },
+        { "name": "特色小吃", "category": "小吃", "location": "一楼西侧", "price": "5-12 元", "hours": "09:00-20:30", "heat": 84, "dishes": ["锅贴", "豆腐脑", "鸡蛋灌饼"] },
+        { "name": "汤粉窗口", "category": "粉面", "location": "二楼东侧", "price": "9-16 元", "hours": "07:00-19:00", "heat": 79, "dishes": ["牛肉粉", "三鲜粉", "酸辣汤"] }
+      ]
+    },
+    "集贤阁": {
+      "stalls": [
+        { "name": "家常菜", "category": "正餐", "location": "一楼中厅", "price": "8-15 元", "hours": "10:30-13:30", "heat": 91, "dishes": ["土豆炖牛腩", "麻婆豆腐", "蒜蓉青菜"] },
+        { "name": "面点档口", "category": "面点", "location": "一楼东侧", "price": "3-10 元", "hours": "06:30-19:00", "heat": 76, "dishes": ["小笼包", "花卷", "手抓饼"] },
+        { "name": "饮品甜品", "category": "饮品", "location": "二楼西侧", "price": "4-12 元", "hours": "10:00-21:00", "heat": 68, "dishes": ["豆浆", "绿豆沙", "银耳汤"] }
+      ]
+    },
+    "问山居": {
+      "stalls": [
+        { "name": "快餐窗口", "category": "正餐", "location": "一楼东侧", "price": "9-16 元", "hours": "10:30-13:30", "heat": 87, "dishes": ["卤鸡腿饭", "红烧鱼块", "青椒肉丝"] },
+        { "name": "热汤档口", "category": "汤品", "location": "一楼西侧", "price": "6-14 元", "hours": "11:00-19:30", "heat": 73, "dishes": ["排骨汤", "紫菜蛋花汤", "萝卜牛腩汤"] },
+        { "name": "夜宵小吃", "category": "夜宵", "location": "二楼中厅", "price": "6-15 元", "hours": "19:00-22:30", "heat": 81, "dishes": ["炒饭", "炒面", "烤肠"] }
+      ]
+    }
+  }
+}

@@ -26,6 +26,9 @@
   var campusLayer = L.layerGroup(); // 非 HBNU 学校：范围圈 + 标注
   var vectorGroups = {};            // {key: L.geoJSON}
   var vectorMeta = {};              // {key: {count}}
+  var routeLayer = L.layerGroup();  // 路径规划结果
+  var roadGraph = null;             // 由道路 GeoJSON 构建的步行网络
+  var placeIndex = [];              // 可用于路径规划的校园要素中心点
 
   function ensureMap() {
     if (map) return;
@@ -37,6 +40,7 @@
       zoomControl: false,
     });
     campusLayer.addTo(map);
+    routeLayer.addTo(map);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     L.control.scale({ position: 'bottomleft', imperial: false }).addTo(map);
   }
@@ -54,13 +58,120 @@
   var visibleLayers = {};
   HBNU_LAYERS.forEach(function (cfg) { visibleLayers[cfg.key] = true; });
 
+  /* ---------- 道路网络与最短路 ---------- */
+
+  function distMeters(a, b) {
+    return window.Geo.haversine(a.lng, a.lat, b.lng, b.lat) * 1000;
+  }
+
+  function nodeKey(point) {
+    return point.lat.toFixed(6) + ',' + point.lng.toFixed(6);
+  }
+
+  function buildRoadGraph(data) {
+    var nodes = [];
+    var adj = [];
+    var index = {};
+
+    function addNode(point, lineId) {
+      var key = nodeKey(point);
+      if (index[key] !== undefined) return index[key];
+      var id = nodes.length;
+      nodes.push({ lat: point.lat, lng: point.lng, line: lineId });
+      adj.push([]);
+      index[key] = id;
+      return id;
+    }
+
+    function hasEdge(a, b) {
+      return adj[a].some(function (edge) { return edge.to === b; });
+    }
+
+    function addEdge(a, b) {
+      if (a === b || hasEdge(a, b)) return;
+      var weight = distMeters(nodes[a], nodes[b]);
+      adj[a].push({ to: b, w: weight });
+      adj[b].push({ to: a, w: weight });
+    }
+
+    (data.features || []).forEach(function (feature, lineId) {
+      if (!feature.geometry || feature.geometry.type !== 'LineString') return;
+      var coords = feature.geometry.coordinates || [];
+      var prev = null;
+      coords.forEach(function (coord) {
+        var ll = window.Geo.wgsToLeaflet(coord[0], coord[1], map.__gcj);
+        var current = addNode({ lat: ll[0], lng: ll[1] }, lineId);
+        if (prev !== null) addEdge(prev, current);
+        prev = current;
+      });
+    });
+
+    // 不同道路在交叉口未必共享同一坐标，按距离吸附，避免道路互不连通
+    var snapDistance = 35;
+    for (var i = 0; i < nodes.length; i += 1) {
+      for (var j = i + 1; j < nodes.length; j += 1) {
+        if (nodes[i].line === nodes[j].line) continue;
+        if (distMeters(nodes[i], nodes[j]) <= snapDistance) addEdge(i, j);
+      }
+    }
+
+    return { nodes: nodes, adj: adj };
+  }
+
+  function nearestNodeIndices(latlng, count) {
+    if (!roadGraph || !roadGraph.nodes.length) return [];
+    return roadGraph.nodes
+      .map(function (node, index) {
+        return { index: index, distance: distMeters(latlng, node) };
+      })
+      .sort(function (a, b) { return a.distance - b.distance; })
+      .slice(0, count || 1);
+  }
+
+  function dijkstra(start, end) {
+    var nodes = roadGraph.nodes;
+    var dist = nodes.map(function () { return Infinity; });
+    var prev = nodes.map(function () { return -1; });
+    var visited = nodes.map(function () { return false; });
+    dist[start] = 0;
+
+    for (var step = 0; step < nodes.length; step += 1) {
+      var u = -1;
+      var best = Infinity;
+      for (var i = 0; i < nodes.length; i += 1) {
+        if (!visited[i] && dist[i] < best) { best = dist[i]; u = i; }
+      }
+      if (u < 0) break;
+      if (u === end) break;
+      visited[u] = true;
+      roadGraph.adj[u].forEach(function (edge) {
+        var alt = dist[u] + edge.w;
+        if (alt < dist[edge.to]) {
+          dist[edge.to] = alt;
+          prev[edge.to] = u;
+        }
+      });
+    }
+
+    if (dist[end] === Infinity) return null;
+    var path = [];
+    var cursor = end;
+    while (cursor >= 0) {
+      path.unshift(roadGraph.nodes[cursor]);
+      cursor = prev[cursor];
+    }
+    return { distance: dist[end], path: path };
+  }
+
   function clearVector() {
     Object.keys(vectorGroups).forEach(function (key) {
       map.removeLayer(vectorGroups[key]);
     });
     vectorGroups = {};
     vectorMeta = {};
+    placeIndex = [];
     lastHighlight = null;
+    if (routeLayer) routeLayer.clearLayers();
     hideHoverCard();
   }
 
@@ -120,29 +231,25 @@
     图书馆: '图书馆.png',
   };
 
-  // 食堂美食数据：按档口整理，后续可直接替换成实地搜集结果
-  var FOOD_DATA = {
-    若水轩: [
-      { name: '大众套餐', dishes: ['红烧肉', '番茄炒蛋', '清炒时蔬'] },
-      { name: '风味面馆', dishes: ['牛肉面', '炸酱面', '酸辣粉'] },
-      { name: '轻食窗口', dishes: ['鸡胸沙拉', '杂粮粥', '蒸饺'] },
-    ],
-    琼林苑: [
-      { name: '米饭套餐', dishes: ['宫保鸡丁', '鱼香肉丝', '干煸豆角'] },
-      { name: '特色小吃', dishes: ['锅贴', '豆腐脑', '鸡蛋灌饼'] },
-      { name: '汤粉窗口', dishes: ['牛肉粉', '三鲜粉', '酸辣汤'] },
-    ],
-    集贤阁: [
-      { name: '家常菜', dishes: ['土豆炖牛腩', '麻婆豆腐', '蒜蓉青菜'] },
-      { name: '面点档口', dishes: ['小笼包', '花卷', '手抓饼'] },
-      { name: '饮品甜品', dishes: ['豆浆', '绿豆沙', '银耳汤'] },
-    ],
-    问山居: [
-      { name: '快餐窗口', dishes: ['卤鸡腿饭', '红烧鱼块', '青椒肉丝'] },
-      { name: '热汤档口', dishes: ['排骨汤', '紫菜蛋花汤', '萝卜牛腩汤'] },
-      { name: '夜宵小吃', dishes: ['炒饭', '炒面', '烤肠'] },
-    ],
+  // 食堂美食数据从 campus-web/food.json 读取；读取失败时使用内置兜底数据
+  var FOOD_DATA = null;
+  var FOOD_UPDATED = '';
+  var FOOD_FALLBACK = {
+    若水轩: [{ name: '大众套餐', dishes: ['红烧肉', '番茄炒蛋', '清炒时蔬'] }],
+    琼林苑: [{ name: '米饭套餐', dishes: ['宫保鸡丁', '鱼香肉丝', '干煸豆角'] }],
+    集贤阁: [{ name: '家常菜', dishes: ['土豆炖牛腩', '麻婆豆腐', '蒜蓉青菜'] }],
+    问山居: [{ name: '快餐窗口', dishes: ['卤鸡腿饭', '红烧鱼块', '青椒肉丝'] }],
   };
+
+  function loadFoodData() {
+    fetch('campus-web/food.json')
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        FOOD_DATA = data.halls || null;
+        FOOD_UPDATED = data.updated || '';
+      })
+      .catch(function () { FOOD_DATA = null; });
+  }
 
   var hoverCard = null;
 
@@ -216,19 +323,34 @@
     if (foodPanel) foodPanel.hidden = true;
   }
 
+  var currentFoodHall = '';
+
   function showFoodPanel(name) {
     if (!foodPanel || !foodBody) return;
-    var stalls = FOOD_DATA[name] || [];
+    var hallData = FOOD_DATA ? FOOD_DATA[name] : null;
+    var stalls = hallData ? (hallData.stalls || []) : (FOOD_FALLBACK[name] || []);
+    currentFoodHall = name;
+    var source = FOOD_DATA ? '数据更新 ' + (FOOD_UPDATED || '—') : '内置示例数据';
+
     foodBody.innerHTML =
-      '<div class="food-hall-name">' + App.esc(name) + ' · 档口美食（示例数据）</div>' +
+      '<div class="food-hall-name">' + App.esc(name) + ' · ' + App.esc(source) + '</div>' +
       (stalls.length
         ? stalls.map(function (stall) {
+            var location = stall.location || '位置待补充';
             return (
               '<div class="food-stall">' +
-              '<b>' + App.esc(stall.name) + '</b>' +
-              '<div class="food-tags">' + stall.dishes.map(function (dish) {
+              '  <div class="food-stall-head"><b>' + App.esc(stall.name) + '</b>' +
+              '    <span class="food-cat">' + App.esc(stall.category || '档口') + '</span></div>' +
+              '  <div class="food-meta">' + App.esc(location) + ' · ' + App.esc(stall.price || '价格待补充') +
+              ' · ' + App.esc(stall.hours || '时间待补充') + '</div>' +
+              '  <div class="food-tags">' + (stall.dishes || []).map(function (dish) {
                 return '<span class="food-tag">' + App.esc(dish) + '</span>';
               }).join('') + '</div>' +
+              '  <div class="food-foot">' +
+              '    <span>人气 ' + (stall.heat || '—') + '</span>' +
+              '    <button type="button" class="food-locate" data-stall="' + App.esc(stall.name) +
+              '" data-location="' + App.esc(location) + '">查看档口位置</button>' +
+              '  </div>' +
               '</div>'
             );
           }).join('')
@@ -237,6 +359,176 @@
   }
 
   if (foodClose) foodClose.addEventListener('click', hideFoodPanel);
+  if (foodBody) {
+    foodBody.addEventListener('click', function (event) {
+      var button = event.target.closest('.food-locate');
+      if (!button) return;
+      showFloorPlan(
+        currentFoodHall,
+        button.getAttribute('data-stall'),
+        button.getAttribute('data-location')
+      );
+    });
+  }
+
+  /* ---------- 食堂档口平面图 ---------- */
+
+  var floorModal = document.getElementById('floor-modal');
+  var floorTitle = document.getElementById('floor-title');
+  var floorBody = document.getElementById('floor-body');
+  var floorClose = document.getElementById('floor-close');
+
+  function showFloorPlan(hall, stall, location) {
+    if (!floorModal || !floorBody) return;
+    var text = location || '';
+    var floorMatch = text.match(/[一二三]楼/);
+    var zoneMatch = text.match(/东侧|西侧|中厅|南侧|北侧/);
+    var floor = floorMatch ? floorMatch[0] : '一楼';
+    var zone = zoneMatch ? zoneMatch[0] : '中厅';
+    var zones = ['西侧', '中厅', '东侧'];
+
+    floorTitle.textContent = hall + ' · ' + stall + ' 档口位置';
+    floorBody.innerHTML =
+      '<div class="floor-plan">' + zones.map(function (item) {
+        var target = item === zone || (zone === '南侧' && item === '中厅') || (zone === '北侧' && item === '中厅');
+        return '<div class="floor-room' + (target ? ' is-target' : '') + '">' +
+          item + (target ? '<br>← 当前档口' : '') + '</div>';
+      }).join('') + '</div>' +
+      '<div class="floor-note">示意平面图：' + App.esc(floor + ' ' + zone) +
+      '。该位置来自美食数据文件，实际位置请以食堂现场为准。</div>';
+    floorModal.hidden = false;
+  }
+
+  if (floorClose) floorClose.addEventListener('click', function () { floorModal.hidden = true; });
+  if (floorModal) {
+    floorModal.addEventListener('click', function (event) {
+      if (event.target === floorModal) floorModal.hidden = true;
+    });
+  }
+
+  /* ---------- 校内路径规划 ---------- */
+
+  var routeFrom = document.getElementById('route-from');
+  var routeTo = document.getElementById('route-to');
+  var routeDepart = document.getElementById('route-depart');
+  var routeGo = document.getElementById('route-go');
+  var routeClear = document.getElementById('route-clear');
+  var routeResult = document.getElementById('route-result');
+
+  function renderRouteOptions() {
+    if (!routeFrom || !routeTo) return;
+    var options = placeIndex.map(function (place, index) {
+      return '<option value="' + index + '">' + App.esc(place.group + ' · ' + place.name) + '</option>';
+    }).join('');
+    routeFrom.innerHTML = options;
+    routeTo.innerHTML = options;
+
+    var dorm = placeIndex.map(function (p, i) { return p.group === '宿舍' ? i : -1; })
+      .filter(function (i) { return i >= 0; })[0];
+    var dining = placeIndex.map(function (p, i) { return p.group === '食堂' ? i : -1; })
+      .filter(function (i) { return i >= 0; })[0];
+    if (dorm !== undefined) routeFrom.value = dorm;
+    if (dining !== undefined) routeTo.value = dining;
+    if (routeResult) {
+      routeResult.textContent = placeIndex.length
+        ? '已加载 ' + placeIndex.length + ' 个地点，选择后点击规划路线'
+        : '校园矢量加载中，请稍后再试';
+    }
+  }
+
+  function formatClock(minutes) {
+    var total = ((minutes % 1440) + 1440) % 1440;
+    var h = Math.floor(total / 60);
+    var m = total % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function congestionFactor(value) {
+    var parts = (value || '12:00').split(':');
+    var hour = Number(parts[0]) + Number(parts[1] || 0) / 60;
+    if ((hour >= 7 && hour <= 9) || (hour >= 11 && hour <= 13.5) || (hour >= 17 && hour <= 19.5)) return 1.25;
+    return 1;
+  }
+
+  function clearRoute() {
+    if (routeLayer) routeLayer.clearLayers();
+    if (routeResult) routeResult.textContent = '选择起点与终点后开始规划';
+  }
+
+  function planRoute() {
+    if (!routeResult) return;
+    if (!roadGraph || !placeIndex.length) {
+      routeResult.textContent = '校园矢量加载中，请稍后再试';
+      return;
+    }
+    var from = placeIndex[Number(routeFrom.value)];
+    var to = placeIndex[Number(routeTo.value)];
+    if (!from || !to) {
+      routeResult.textContent = '请选择起点与终点';
+      return;
+    }
+    if (from.name === to.name) {
+      routeResult.textContent = '起点与终点相同，请重新选择';
+      return;
+    }
+
+    var starts = nearestNodeIndices(from.latlng, 3);
+    var ends = nearestNodeIndices(to.latlng, 3);
+    if (!starts.length || !ends.length) {
+      routeResult.textContent = '道路网络暂不可用';
+      return;
+    }
+
+    var best = null;
+    starts.forEach(function (start) {
+      ends.forEach(function (end) {
+        var route = dijkstra(start.index, end.index);
+        if (!route) return;
+        var total = start.distance + route.distance + end.distance;
+        if (!best || total < best.total) {
+          best = { route: route, total: total };
+        }
+      });
+    });
+
+    var points;
+    var totalMeters;
+    var modeNote;
+    if (!best) {
+      points = [from.latlng, to.latlng];
+      totalMeters = distMeters(from.latlng, to.latlng);
+      modeNote = '道路网络未连通，已使用直线距离估算';
+    } else {
+      totalMeters = best.total;
+      points = [from.latlng].concat(best.route.path.map(function (node) {
+        return L.latLng(node.lat, node.lng);
+      }), [to.latlng]);
+      modeNote = '沿校园道路网络规划';
+    }
+
+    var factor = congestionFactor(routeDepart ? routeDepart.value : '12:00');
+    var walkMinutes = Math.max(1, Math.round(totalMeters / 1.3 / 60 * factor));
+    var departParts = (routeDepart ? routeDepart.value : '12:00').split(':');
+    var departure = Number(departParts[0]) * 60 + Number(departParts[1] || 0);
+    var arrival = formatClock(departure + walkMinutes);
+    routeLayer.clearLayers();
+    L.polyline(points, { color: '#ff3d81', weight: 6, opacity: 0.9 }).addTo(routeLayer);
+    L.circleMarker(points[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#22c55e', fillOpacity: 1 })
+      .bindTooltip('起点：' + from.name).addTo(routeLayer);
+    L.circleMarker(points[points.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#ef4444', fillOpacity: 1 })
+      .bindTooltip('终点：' + to.name).addTo(routeLayer);
+    try { map.fitBounds(L.latLngBounds(points).pad(0.2)); } catch (err) { /* 忽略异常边界 */ }
+
+    routeResult.innerHTML =
+      '<b>' + App.esc(from.name) + ' → ' + App.esc(to.name) + '</b><br>' +
+      '步行距离约 ' + (totalMeters / 1000).toFixed(2) + ' km · 预计 ' + walkMinutes + ' 分钟<br>' +
+      '出发 ' + formatClock(departure) + ' · 预计到达 ' + arrival +
+      '<br><span style="color:var(--c-muted)">' + modeNote + ' · ' +
+      (factor > 1 ? '高峰时段已计入拥堵系数' : '非高峰时段') + '</span>';
+  }
+
+  if (routeGo) routeGo.addEventListener('click', planRoute);
+  if (routeClear) routeClear.addEventListener('click', clearRoute);
 
   /** 点击校园要素 → 写入「当前视图信息」插件 */
   function showFeature(cfg, feature, layer) {
@@ -276,6 +568,11 @@
               var name = featureName(p);
               var area = featureArea(p);
               layer.__group = cfg.key;
+              if (cfg.key !== 'road' && name !== '未命名') {
+                try {
+                  placeIndex.push({ name: name, group: cfg.name, latlng: layer.getBounds().getCenter() });
+                } catch (err) { /* 无有效边界的要素跳过 */ }
+              }
               layer.bindPopup('<b>名称：</b>' + App.esc(name) + '<br><b>面积：</b>' + (area === null ? '—' : area + ' ㎡'));
               layer.on('mouseover', function (event) {
                 highlight(layer);
@@ -303,6 +600,7 @@
             if (b && b.isValid()) boundsAll = boundsAll ? boundsAll.extend(b) : b;
           } catch (err) { /* 空图层无 bounds */ }
           vectorMeta[cfg.key] = { count: (data.features || []).length };
+          if (cfg.key === 'road') roadGraph = buildRoadGraph(data);
 
           pending -= 1;
           if (!pending) {
@@ -311,12 +609,16 @@
               window.__campusFlyed = true;
             }
             renderLayerList();
+            renderRouteOptions();
           }
         })
         .catch(function (err) {
           console.error('校园图层加载失败：' + cfg.url, err);
           pending -= 1;
-          if (!pending) renderLayerList();
+          if (!pending) {
+            renderLayerList();
+            renderRouteOptions();
+          }
         });
     });
   }
@@ -495,6 +797,7 @@
   /* ---------- 启动 ---------- */
 
   renderList();
+  loadFoodData();
   load(state.selectedId);
   bindMapClick();
 
