@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>志愿辅助 · 荆楚学苑</title>
-  <link rel="stylesheet" href="css/main.css?v=41" />
+  <link rel="stylesheet" href="css/main.css?v=42" />
 </head>
 <body>
   <div class="app-shell">
@@ -15,7 +15,7 @@
         <div class="page-head">
           <div>
             <h1 class="page-title">志愿辅助</h1>
-            <p class="page-sub">先填写高中选科与高考分数，再查看可以填报的院校与专业</p>
+            <p class="page-sub">先填写高中选科、高考分数与位次，再查看可以填报的院校与专业</p>
           </div>
           <span class="step-badge" id="step-badge">步骤 1 / 2 · 填写报考条件</span>
         </div>
@@ -55,13 +55,22 @@
                 <input id="gate-score-range" class="range" type="range" min="400" max="750" step="1" value="600" />
                 <div class="range-scale mono"><span>400</span><span>575</span><span>750</span></div>
               </div>
+
+              <div class="field">
+                <label for="gate-rank">高考位次（全省排名）</label>
+                <div class="score-row">
+                  <input id="gate-rank" type="number" min="1" max="300000" placeholder="例如 18000" />
+                  <span class="muted">名</span>
+                </div>
+                <p class="note" style="margin-top: 6px">位次越靠前，录取把握越高；留空时按分数估算演示位次。</p>
+              </div>
             </div>
 
             <p class="form-error" id="gate-error" hidden></p>
 
             <div class="gate-actions">
               <p class="note">
-                提交后才展示可填报结果。专业选科要求为演示规则，实际填报请以高校招生章程为准。
+                提交后才展示可填报结果。位次与专业选科要求均为演示规则，实际填报请以省考试院数据和高校招生章程为准。
               </p>
               <button type="button" class="btn is-primary" id="gate-submit">生成填报方案 →</button>
             </div>
@@ -71,7 +80,7 @@
         <div id="result-view" hidden>
           <div class="result-toolbar">
             <span class="condition-summary" id="condition-summary"></span>
-            <button type="button" class="btn is-sm" id="edit-gate">← 修改选科与分数</button>
+            <button type="button" class="btn is-sm" id="edit-gate">← 修改报考条件</button>
           </div>
 
           <div class="stat-grid" id="stat-grid"></div>
@@ -158,6 +167,6 @@
   <script src="js/geo.js?v=41"></script>
   <script src="js/common.js?v=43"></script>
   <script src="js/chart-utils.js?v=41"></script>
-  <script src="js/pages/recommendation.js?v=42"></script>
+  <script src="js/pages/recommendation.js?v=43"></script>
 </body>
 </html>

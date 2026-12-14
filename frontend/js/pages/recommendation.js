@@ -1,5 +1,5 @@
 /**
- * 志愿辅助页：先填选科与分数，再按分数匹配院校与可报专业
+ * 志愿辅助页：先填选科、分数与位次，再按位次匹配院校与可报专业
  */
 (function () {
   App.renderHeader('recommendation.html');
@@ -9,6 +9,8 @@
     primary: '',
     secondaries: [],
     score: null,
+    rank: null,
+    rankEstimated: false,
     subject: '',
     submitted: false,
     cityWish: '',
@@ -53,6 +55,7 @@
   var secondHint = document.getElementById('second-hint');
   var scoreInput = document.getElementById('gate-score');
   var scoreRange = document.getElementById('gate-score-range');
+  var rankInput = document.getElementById('gate-rank');
   var gateError = document.getElementById('gate-error');
   var gateSubmit = document.getElementById('gate-submit');
   var editGate = document.getElementById('edit-gate');
@@ -115,11 +118,31 @@
     clearError();
   });
 
+  rankInput.addEventListener('input', function () {
+    state.rank = rankInput.value === '' ? null : Number(rankInput.value);
+    state.rankEstimated = false;
+    clearError();
+  });
+
+  // 演示用：把分数映射为全省位次；实际填报请以省考试院一分一段表为准
+  function rankFromScore(score) {
+    var gap = Math.max(0, 750 - Number(score) || 0);
+    return Math.max(1, Math.round(120000 * Math.pow(gap / 300, 3)));
+  }
+
+  function formatRank(value) {
+    if (value === null || value === undefined || isNaN(value)) return '—';
+    return value >= 10000 ? (value / 10000).toFixed(1) + '万' : String(value);
+  }
+
   function validateGate() {
     if (!state.primary) return '请选择首选科目（物理或历史）';
     if (state.secondaries.length !== 2) return '请从化学、生物、政治、地理中恰好选择 2 门再选科目';
     if (state.score === null || isNaN(state.score)) return '请输入高考分数';
     if (state.score < 400 || state.score > 750) return '高考分数需在 400 ~ 750 之间';
+    if (state.rank !== null && (isNaN(state.rank) || state.rank < 1 || state.rank > 300000)) {
+      return '高考位次需在 1 ~ 300000 之间';
+    }
     return '';
   }
 
@@ -130,6 +153,11 @@
       return;
     }
     clearError();
+    if (state.rank === null) {
+      state.rank = rankFromScore(state.score);
+      state.rankEstimated = true;
+      rankInput.value = state.rank;
+    }
     state.subject = state.primary === '物理' ? '物理类' : '历史类';
     state.submitted = true;
     state.selectedId = '';
@@ -140,7 +168,8 @@
 
     summary.textContent =
       '选科：' + state.primary + ' + ' + state.secondaries.join('、') +
-      ' · 高考分数：' + state.score + ' 分';
+      ' · 高考分数：' + state.score + ' 分' +
+      ' · 位次' + (state.rankEstimated ? '约' : '') + formatRank(state.rank);
 
     gatePanel.hidden = true;
     resultView.hidden = false;
@@ -248,6 +277,19 @@
     return state.subject === '历史类' ? uni.score2024 - 18 : uni.score2024;
   }
 
+  function lineRankOf(uni) {
+    return rankFromScore(lineOf(uni));
+  }
+
+  // 位次越小越靠前；ratio = 用户位次 / 院校参考位次
+  function tierByRank(userRank, lineRank) {
+    var ratio = userRank / Math.max(1, lineRank);
+    if (ratio <= 0.75) return '保';
+    if (ratio <= 1.05) return '稳';
+    if (ratio <= 1.35) return '冲';
+    return '';
+  }
+
   function majorAllowed(major) {
     var rule = ruleOf(major.category);
     if (rule.primary.length && rule.primary.indexOf(state.primary) < 0) return false;
@@ -270,23 +312,22 @@
       .filter(function (u) { return !state.levelWish || u.level.indexOf(state.levelWish) >= 0; })
       .map(function (u) {
         var line = lineOf(u);
+        var lineRank = lineRankOf(u);
         var diff = state.score - line;
-        var tier = '';
-        if (diff >= 25) tier = '保';
-        else if (diff >= 0) tier = '稳';
-        else if (diff >= -20) tier = '冲';
         return Object.assign({}, u, {
           line: line,
+          lineRank: lineRank,
+          rankGap: lineRank - state.rank,
           diff: diff,
-          tier: tier,
+          tier: tierByRank(state.rank, lineRank),
           majors: majorsOf(u),
         });
       })
       .filter(function (u) { return Boolean(u.tier) && u.majors.length > 0; })
       .sort(function (a, b) {
-        if (state.sortBy === 'diff') return b.diff - a.diff;
+        if (state.sortBy === 'diff') return b.rankGap - a.rankGap || b.diff - a.diff;
         if (state.sortBy === 'dist') return distanceToHome(a) - distanceToHome(b);
-        return b.aPlus - a.aPlus || b.diff - a.diff;
+        return b.aPlus - a.aPlus || b.rankGap - a.rankGap;
       });
   }
 
@@ -309,11 +350,11 @@
       '<div class="stat-card is-accent">' +
       '  <span class="stat-label">匹配院校</span>' +
       '  <strong class="stat-value">' + list.length + '</strong>' +
-      '  <span class="stat-hint">' + state.score + ' 分 · ' + state.subject + '</span>' +
+      '  <span class="stat-hint">' + state.score + ' 分 · 位次' + formatRank(state.rank) + ' · ' + state.subject + '</span>' +
       '</div>' +
-      '<div class="stat-card"><span class="stat-label">冲刺</span><strong class="stat-value">' + counts['冲'] + '</strong><span class="stat-hint">线差 -20 ~ 0 分</span></div>' +
-      '<div class="stat-card"><span class="stat-label">稳妥</span><strong class="stat-value">' + counts['稳'] + '</strong><span class="stat-hint">线差 0 ~ 25 分</span></div>' +
-      '<div class="stat-card"><span class="stat-label">保底</span><strong class="stat-value">' + counts['保'] + '</strong><span class="stat-hint">线差 25 分以上</span></div>';
+      '<div class="stat-card"><span class="stat-label">冲刺</span><strong class="stat-value">' + counts['冲'] + '</strong><span class="stat-hint">位次落后参考 5% ~ 35%</span></div>' +
+      '<div class="stat-card"><span class="stat-label">稳妥</span><strong class="stat-value">' + counts['稳'] + '</strong><span class="stat-hint">接近参考位次 ±5%</span></div>' +
+      '<div class="stat-card"><span class="stat-label">保底</span><strong class="stat-value">' + counts['保'] + '</strong><span class="stat-hint">位次领先参考 25% 以上</span></div>';
 
     document.getElementById('count-rush').textContent = counts['冲'];
     document.getElementById('count-stable').textContent = counts['稳'];
@@ -341,12 +382,15 @@
           '<a class="list-row' + (active ? ' is-active' : '') + '" data-id="' + u.id + '" href="university.html?id=' + encodeURIComponent(u.id) + '">' +
           '  <span class="row-main">' +
           '    <span class="row-title">' + App.esc(u.name) + '</span>' +
-          '    <span class="row-sub">' + u.city + ' · ' + u.level + ' · 参考线 ' + u.line + ' 分 · 距家 ' +
-          distanceToHome(u).toFixed(0) + ' km · 宜居 ' + (livabilityOf(u) === null ? '—' : livabilityOf(u)) + '</span>' +
+          '    <span class="row-sub">' + u.city + ' · ' + u.level + ' · 参考线 ' + u.line + ' 分 · 参考位次 ' +
+          formatRank(u.lineRank) + ' · 距家 ' + distanceToHome(u).toFixed(0) + ' km · 宜居 ' +
+          (livabilityOf(u) === null ? '—' : livabilityOf(u)) + '</span>' +
           '    <span class="row-majors">可报专业：' + shownMajors + '</span>' +
           '  </span>' +
           '  <span class="rec-right">' +
           '    <span class="' + tierClass(u.tier) + '">' + u.tier + '</span>' +
+          '    <span class="mono rank-gap' + (u.rankGap >= 0 ? ' is-plus' : '') + '">' +
+          (u.rankGap >= 0 ? '领先 ' : '落后 ') + formatRank(Math.abs(u.rankGap)) + '</span>' +
           '    <span class="mono diff' + (u.diff >= 0 ? ' is-plus' : '') + '">' + (u.diff >= 0 ? '+' : '') + u.diff + ' 分</span>' +
           '  </span>' +
           '</a>'
