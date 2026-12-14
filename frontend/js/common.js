@@ -51,8 +51,6 @@
     { href: 'spatial-profile.html', label: '空间画像' },
     { href: 'discipline.html', label: '学科联通' },
     { href: 'recommendation.html', label: '志愿辅助' },
-    { href: 'course-share.html', label: '课程共享' },
-    { href: 'spatial-analysis.html', label: '均衡性分析' },
     { href: 'dashboard.html', label: '数字驾驶舱' },
   ];
 

@@ -61,6 +61,7 @@
     vectorGroups = {};
     vectorMeta = {};
     lastHighlight = null;
+    hideHoverCard();
   }
 
   /** 高亮选中要素（鼠标悬停 / 点击） */
@@ -93,6 +94,149 @@
     var area = props.Area != null ? props.Area : (props.area != null ? props.area : null);
     return area === null || area === '' ? null : area;
   }
+
+  /* ---------- 建筑内部图片：悬停预览 ---------- */
+
+  // 将图片放到 frontend/campus-web/interior/ 下，文件名与这里一致即可自动替换占位图
+  var INTERIOR_IMAGE_DIR = 'campus-web/interior/';
+  var INTERIOR_IMAGES = {
+    科技大楼: '科技大楼.jpg',
+    信息大楼: '信息大楼.jpg',
+    资环大楼: '资环大楼.jpg',
+    艺术设计大楼: '艺术设计大楼.jpg',
+    教育大楼: '教育大楼.jpg',
+    产教融合中心: '产教融合中心.jpg',
+    生科院: '生科院.jpg',
+    化学化工楼: '化学化工楼.jpg',
+    重点实验室: '重点实验室.jpg',
+    体育馆: '体育馆.jpg',
+    艺体馆: '艺体馆.jpg',
+    电工楼: '电工楼.jpg',
+    '25栋': '25栋.png',
+    '6栋': '6栋.png',
+    田径场: '田径场.png',
+    若水轩: '若水轩.png',
+    集贤阁: '集贤阁.png',
+    图书馆: '图书馆.png',
+  };
+
+  // 食堂美食数据：按档口整理，后续可直接替换成实地搜集结果
+  var FOOD_DATA = {
+    若水轩: [
+      { name: '大众套餐', dishes: ['红烧肉', '番茄炒蛋', '清炒时蔬'] },
+      { name: '风味面馆', dishes: ['牛肉面', '炸酱面', '酸辣粉'] },
+      { name: '轻食窗口', dishes: ['鸡胸沙拉', '杂粮粥', '蒸饺'] },
+    ],
+    琼林苑: [
+      { name: '米饭套餐', dishes: ['宫保鸡丁', '鱼香肉丝', '干煸豆角'] },
+      { name: '特色小吃', dishes: ['锅贴', '豆腐脑', '鸡蛋灌饼'] },
+      { name: '汤粉窗口', dishes: ['牛肉粉', '三鲜粉', '酸辣汤'] },
+    ],
+    集贤阁: [
+      { name: '家常菜', dishes: ['土豆炖牛腩', '麻婆豆腐', '蒜蓉青菜'] },
+      { name: '面点档口', dishes: ['小笼包', '花卷', '手抓饼'] },
+      { name: '饮品甜品', dishes: ['豆浆', '绿豆沙', '银耳汤'] },
+    ],
+    问山居: [
+      { name: '快餐窗口', dishes: ['卤鸡腿饭', '红烧鱼块', '青椒肉丝'] },
+      { name: '热汤档口', dishes: ['排骨汤', '紫菜蛋花汤', '萝卜牛腩汤'] },
+      { name: '夜宵小吃', dishes: ['炒饭', '炒面', '烤肠'] },
+    ],
+  };
+
+  var hoverCard = null;
+
+  function placeholderImage(name) {
+    var safeName = App.esc(name || '未命名');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300">' +
+      '<rect width="480" height="300" fill="#eef2f7"/>' +
+      '<rect x="12" y="12" width="456" height="276" rx="14" fill="#fff" stroke="#d9e2ec"/>' +
+      '<text x="240" y="128" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#52627a">内部图片待补充</text>' +
+      '<text x="240" y="170" text-anchor="middle" font-size="18" font-family="sans-serif" fill="#8a97a8">' + safeName + '</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function interiorImageUrl(name) {
+    return INTERIOR_IMAGES[name] ? INTERIOR_IMAGE_DIR + INTERIOR_IMAGES[name] : placeholderImage(name);
+  }
+
+  function ensureHoverCard() {
+    if (hoverCard) return hoverCard;
+    hoverCard = document.createElement('div');
+    hoverCard.className = 'campus-hover-card';
+    hoverCard.style.display = 'none';
+    document.body.appendChild(hoverCard);
+    return hoverCard;
+  }
+
+  function clientPoint(event) {
+    var e = (event && event.originalEvent) || event || {};
+    return { x: e.clientX || 0, y: e.clientY || 0 };
+  }
+
+  function moveHoverCard(event) {
+    if (!hoverCard || hoverCard.style.display === 'none' || !event) return;
+    var point = clientPoint(event);
+    var pad = 18;
+    var width = hoverCard.offsetWidth || 264;
+    var height = hoverCard.offsetHeight || 210;
+    var x = point.x + pad;
+    var y = point.y + pad;
+    if (x + width > window.innerWidth - 8) x = point.x - width - pad;
+    if (y + height > window.innerHeight - 8) y = point.y - height - pad;
+    hoverCard.style.left = Math.max(8, x) + 'px';
+    hoverCard.style.top = Math.max(8, y) + 'px';
+  }
+
+  function showHoverCard(name, groupName, event) {
+    var card = ensureHoverCard();
+    var fallback = placeholderImage(name);
+    var url = interiorImageUrl(name);
+    card.innerHTML =
+      '<div class="chc-title">' + App.esc(name) + '</div>' +
+      '<img class="chc-img" src="' + App.esc(url) + '" alt="' + App.esc(name) + ' 内部图片" ' +
+      'data-fallback="' + App.esc(fallback) + '" onerror="this.onerror=null;this.src=this.dataset.fallback;" />' +
+      '<div class="chc-foot">' + App.esc(groupName || '校园要素') + ' · 悬停预览</div>';
+    card.style.display = 'block';
+    moveHoverCard(event);
+  }
+
+  function hideHoverCard() {
+    if (hoverCard) hoverCard.style.display = 'none';
+  }
+
+  /* ---------- 食堂美食插件 ---------- */
+
+  var foodPanel = document.getElementById('plugin-food');
+  var foodBody = document.getElementById('food-panel');
+  var foodClose = document.getElementById('food-close');
+
+  function hideFoodPanel() {
+    if (foodPanel) foodPanel.hidden = true;
+  }
+
+  function showFoodPanel(name) {
+    if (!foodPanel || !foodBody) return;
+    var stalls = FOOD_DATA[name] || [];
+    foodBody.innerHTML =
+      '<div class="food-hall-name">' + App.esc(name) + ' · 档口美食（示例数据）</div>' +
+      (stalls.length
+        ? stalls.map(function (stall) {
+            return (
+              '<div class="food-stall">' +
+              '<b>' + App.esc(stall.name) + '</b>' +
+              '<div class="food-tags">' + stall.dishes.map(function (dish) {
+                return '<span class="food-tag">' + App.esc(dish) + '</span>';
+              }).join('') + '</div>' +
+              '</div>'
+            );
+          }).join('')
+        : '<div class="food-empty">暂无该食堂的美食数据</div>');
+    foodPanel.hidden = false;
+  }
+
+  if (foodClose) foodClose.addEventListener('click', hideFoodPanel);
 
   /** 点击校园要素 → 写入「当前视图信息」插件 */
   function showFeature(cfg, feature, layer) {
@@ -133,14 +277,20 @@
               var area = featureArea(p);
               layer.__group = cfg.key;
               layer.bindPopup('<b>名称：</b>' + App.esc(name) + '<br><b>面积：</b>' + (area === null ? '—' : area + ' ㎡'));
-              layer.bindTooltip(name, { sticky: true, direction: 'top' });
-              layer.on('mouseover', function () { highlight(layer); });
+              layer.on('mouseover', function (event) {
+                highlight(layer);
+                showHoverCard(name, cfg.name, event);
+              });
+              layer.on('mousemove', moveHoverCard);
               layer.on('mouseout', function () {
                 if (lastHighlight === layer) { group.resetStyle(layer); lastHighlight = null; }
+                hideHoverCard();
               });
               layer.on('click', function (event) {
                 L.DomEvent.stopPropagation(event);
                 showFeature(cfg, feature, layer);
+                if (cfg.key === 'dining') showFoodPanel(name);
+                else hideFoodPanel();
               });
             },
           });
@@ -286,6 +436,7 @@
 
     campusLayer.clearLayers();
     infoEl.innerHTML = '';
+    hideFoodPanel();
 
     if (id === 'hbnu') {
       setTitle(uni, '校园实景底图 · 校园矢量图层（道路 / 宿舍 / 教学楼 / 食堂 / 运动场）');
@@ -336,6 +487,7 @@
       var uni = App.store.byId(state.selectedId);
       if (!uni) return;
       clearHighlight();
+      hideFoodPanel();
       showSchoolInfo(uni, state.selectedId === 'hbnu' ? '<span class="poi-chip">已叠加校园矢量</span>' : '');
     });
   }
